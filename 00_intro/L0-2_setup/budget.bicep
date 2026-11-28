@@ -49,4 +49,4 @@ resource budget 'Microsoft.Consumption/budgets@2023-11-01' = {
 }
 
 output budgetName string = budget.name
-output amount int = budget.properties.amount
+output amount int = amount
