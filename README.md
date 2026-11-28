@@ -18,7 +18,8 @@ Udemy 講座「【AI-200対策】Azure AI Cloud Developer 座学＋ハンズオ�
 
 1. このリポジトリのページで、緑の **Code** ボタンを押す
 2. **Codespaces** タブで **Create codespace on main** を押す
-3. ブラウザに VS Code の画面が開き、下のターミナルが使えるようになるまで待つ
+3. ブラウザに VS Code の画面が開き、下のターミナルが使えるようになるまで待つ（初めて作るときは数分かかります）
+4. 「このフォルダー内のファイルの作成者を信頼しますか?」と聞かれたら、**フォルダーを信頼して続行** を押す
 
 Fork しなくても Codespace は作れます。自分の変更を GitHub に残したいときは、先に Fork して、Fork したリポジトリから Codespace を作ってください。
 Codespaces の利用は、Codespace を作った人の GitHub アカウントに課金されます。無料の使用枠と料金は [GitHub のドキュメント](https://docs.github.com/billing/managing-billing-for-your-products/managing-billing-for-github-codespaces/about-billing-for-github-codespaces)で確かめてください。
