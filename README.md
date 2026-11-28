@@ -1,6 +1,6 @@
 # udemy-ai-200-handson
 
-Udemy 講座「AI-200 Azure AI Cloud Developer Associate 試験対策講座」の**ハンズオンの教材**です。レクチャーごとのフォルダに、手順の README と、Python のコード、Azure のリソースを作る Bicep・Azure CLI のコマンドが入っています。
+Udemy 講座「【AI-200対策】Azure AI Cloud Developer 座学＋ハンズオン講座」の**ハンズオンの教材**です。レクチャーごとのフォルダに、手順の README と、Python のコード、Azure のリソースを作る Bicep・Azure CLI のコマンドが入っています。
 
 ハンズオンでは、コードをゼロから書くのではなく、用意したコードを動かし、結果を見てから、コードが何をしているかを読み解きます。
 
