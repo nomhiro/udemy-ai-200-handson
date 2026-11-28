@@ -1,0 +1,61 @@
+# udemy-ai-200-handson
+
+Udemy 講座「AI-200 Azure AI Cloud Developer Associate 試験対策講座」の**ハンズオンの教材**です。レクチャーごとのフォルダに、手順の README と、Python のコード、Azure のリソースを作る Bicep・Azure CLI のコマンドが入っています。
+
+ハンズオンでは、コードをゼロから書くのではなく、用意したコードを動かし、結果を見てから、コードが何をしているかを読み解きます。
+
+## 環境の選び方
+
+| | GitHub Codespaces（推奨） | ローカルの環境 |
+|---|---|---|
+| 準備 | ブラウザだけ。Python と Azure CLI は入った状態で開く | Python と Azure CLI を自分で入れる |
+| 動画との違い | 動画と同じ画面 | OS によってコマンドや画面が少し違う |
+| 費用 | GitHub の無料の使用枠を超えると、Codespaces の料金がかかる | かからない |
+
+講座の動画は Codespaces で撮っています。
+
+### Codespaces で開く
+
+1. このリポジトリのページで、緑の **Code** ボタンを押す
+2. **Codespaces** タブで **Create codespace on main** を押す
+3. ブラウザに VS Code の画面が開き、下のターミナルが使えるようになるまで待つ
+
+Fork しなくても Codespace は作れます。自分の変更を GitHub に残したいときは、先に Fork して、Fork したリポジトリから Codespace を作ってください。
+Codespaces の利用は、Codespace を作った人の GitHub アカウントに課金されます。無料の使用枠と料金は [GitHub のドキュメント](https://docs.github.com/billing/managing-billing-for-your-products/managing-billing-for-github-codespaces/about-billing-for-github-codespaces)で確かめてください。
+
+### ローカルの環境で開く
+
+次を入れてから、このリポジトリを clone します。
+
+- Python 3.12 以上（https://www.python.org/downloads/ ）
+- Azure CLI（https://learn.microsoft.com/cli/azure/install-azure-cli ）
+- Bicep（Azure CLI を入れたあと `az bicep install`）
+- Git、VS Code（推奨）
+
+```bash
+git clone https://github.com/<あなたのアカウント>/udemy-ai-200-handson.git
+cd udemy-ai-200-handson
+```
+
+README のコマンドは bash で書いています。Windows では Git Bash か WSL で実行してください。
+
+## 最初にやること
+
+[00_intro/L0-2_setup](00_intro/L0-2_setup/README.md) の手順で、サインイン・予算とアラート・後片付けの練習を済ませてください。
+
+## 費用の注意
+
+- ハンズオンでは、ご自分の Azure サブスクリプションにリソースを作るので、利用料がかかります
+- レッスンごとに `rg-ai200-` で始まるリソースグループを作り、終わったら丸ごと削除します。削除するまで料金はかかり続けることがあります
+- 予算のアラートは知らせるだけで、リソースを止めません
+
+## フォルダの構成
+
+```
+udemy-ai-200-handson/
+├── .devcontainer/        # Codespaces の環境（Python 3.12・Azure CLI・Bicep）
+└── 00_intro/
+    └── L0-2_setup/       # 環境の準備（予算とアラート・後片付けの練習）
+```
+
+レッスンは講座の進みに合わせて足していきます。
