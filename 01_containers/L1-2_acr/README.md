@@ -110,7 +110,7 @@ az acr task list-runs --registry $ACR_NAME -o table
 az acr repository show-tags --name $ACR_NAME --repository webapp -o table
 ```
 
-実行の記録に、手順4・6・7と、いまのタスクの実行が並びます。タグには、タスクの実行の ID（`ca5` のような値）が増えています。
+実行の記録に、手順4・6・7と、いまのタスクの実行が並びます。タグには、タスクの実行の ID（`ce4` のような値。値はレジストリによって違います）が増えています。
 
 ### 10. ポータルで確かめる
 
