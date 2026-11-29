@@ -116,30 +116,40 @@ curl https://$HOST/
 - 設定を変えると、アプリが再起動します。`message` が変わるまで、1分ほどかかることがあります。古い値のときは、少し待ってから `curl` をやり直します
 - `host` の値が変わっていれば、新しいコンテナーに入れ替わっています
 
-### 8. シークレットを Key Vault 参照で渡す
+### 8. Key Vault 参照を書く（まだ権限を付けない）
 
-アプリの ID に、シークレットを読むだけのロール「Key Vault Secrets User」を付けてから、アプリ設定に Key Vault 参照を書きます。
+アプリ設定の値に、シークレットの値ではなく、Key Vault 参照を書きます。ここでは、わざと、アプリの ID に Key Vault を読む権限を付ける前に書きます。
 
 ```bash
-APP_PRINCIPAL=$(az webapp identity show --resource-group $RG --name $APP_NAME --query principalId -o tsv)
-az role assignment create --assignee-object-id $APP_PRINCIPAL --assignee-principal-type ServicePrincipal --role "Key Vault Secrets User" --scope $KV_ID -o none
 az webapp config appsettings set --resource-group $RG --name $APP_NAME --settings "API_KEY=@Microsoft.KeyVault(VaultName=$KV_NAME;SecretName=api-key)" -o table
 curl https://$HOST/
 ```
 
-- アプリ設定の値に、シークレットの値ではなく、`@Microsoft.KeyVault(VaultName=<Key Vault の名前>;SecretName=<シークレットの名前>)` を書きます。アプリのコードは、ふつうの環境変数として `API_KEY` を読むだけです
-- `"api_key_set":true` になるまで、1分ほどかかることがあります
-- 参照が解決できないときは、参照の文字列（`@Microsoft.KeyVault(...)`）が、そのまま環境変数に入ります。そのため、`api_key_set` が `true` でも、解決できたとは限りません。手順9で、ポータルの状態を確かめます
+- 参照の形は `@Microsoft.KeyVault(VaultName=<Key Vault の名前>;SecretName=<シークレットの名前>)` です。アプリのコードは、ふつうの環境変数として `API_KEY` を読むだけです
+- 1分ほどで、`"api_key_set":true` になります。まだ権限が無いのに true になるのは、参照が解決できないと、参照の文字列（`@Microsoft.KeyVault(...)`）が、そのまま環境変数に入るからです。`true` だけでは、解決できたとは言えません
 
-### 9. ポータルで確かめる
+### 9. ポータルで、参照の状態を見る
 
 1. [Azure ポータル](https://portal.azure.com) の上の検索欄に `app services` と入れ、サービスの候補の **App Services** を選ぶ
 2. 一覧の絞り込みの欄に `ai200` と入れ、作った Web アプリを選ぶ
-3. 左のメニューの **設定** → **環境変数** を選び、**アプリ設定** タブを見る。`API_KEY` のソースが **Key vault** になっていて、緑のチェックが付いていれば、参照が解決できています
-4. `API_KEY` を選ぶと、Key Vault 参照の状態が表示されます
-5. 左のメニューの **デプロイ** → **デプロイ センター** を選ぶと、レジストリ・イメージ・タグと、認証にマネージド ID を使っていることが見られます
+3. 左のメニューの **設定** → **環境変数** を選び、**アプリ設定** タブで `API_KEY` を見る
+4. `API_KEY` を選ぶと、Key Vault 参照の状態が表示されます。権限が無いので、解決できていないと表示されます
 
-### 10. 後片付け
+### 10. アプリの ID に権限を付けて、参照を読み直させる
+
+アプリの ID に、シークレットを読むだけのロール「Key Vault Secrets User」を付けます。
+
+```bash
+APP_PRINCIPAL=$(az webapp identity show --resource-group $RG --name $APP_NAME --query principalId -o tsv)
+az role assignment create --assignee-object-id $APP_PRINCIPAL --assignee-principal-type ServicePrincipal --role "Key Vault Secrets User" --scope $KV_ID -o none
+az webapp restart --resource-group $RG --name $APP_NAME
+```
+
+- App Service は、参照で取ってきた値を覚えておき、決まった間隔で取り直します。すぐに読み直させるために、アプリを再起動します
+- ポータルの環境変数の画面を更新し、`API_KEY` を選びます。解決できたと表示されれば、シークレットの値がアプリに渡っています
+- 左のメニューの **デプロイ** → **デプロイ センター** を選ぶと、使っているレジストリ・イメージ・タグが見られます
+
+### 11. 後片付け
 
 ```bash
 az group delete --name $RG --yes
