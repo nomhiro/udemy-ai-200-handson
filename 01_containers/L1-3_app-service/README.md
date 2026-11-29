@@ -29,7 +29,7 @@ ACR・Web アプリ・Key Vault の名前は、Azure 全体で重ならない名
 
 ターミナルを開き直すと変数は消えます。そのときは、表示された数字を `SUFFIX=` に入れて、手順1をやり直します。
 
-Windows の Git Bash で進めるときは、先に `export MSYS_NO_PATHCONV=1` を実行します。`--scope` に渡すリソースの ID（`/subscriptions/...`）が、Windows のパスに書き換えられるのを防ぎます。Codespaces では要りません。
+Windows の Git Bash で進めるときは、先に `export MSYS_NO_PATHCONV=1` を実行します。`--scope` や `az rest` の URL に渡すリソースの ID（`/subscriptions/...`）が、Windows のパスに書き換えられるのを防ぎます。Codespaces では要りません。
 
 ### 2. 事前準備：ACR を作り、イメージを作り直す
 
@@ -126,7 +126,7 @@ curl https://$HOST/
 ```
 
 - 参照の形は `@Microsoft.KeyVault(VaultName=<Key Vault の名前>;SecretName=<シークレットの名前>)` です。アプリのコードは、ふつうの環境変数として `API_KEY` を読むだけです
-- 1分ほどで、`"api_key_set":true` になります。まだ権限が無いのに true になるのは、参照が解決できないと、参照の文字列（`@Microsoft.KeyVault(...)`）が、そのまま環境変数に入るからです。`true` だけでは、解決できたとは言えません
+- 1〜2分で、`"api_key_set":true` になります。まだ権限が無いのに true になるのは、参照が解決できないと、参照の文字列（`@Microsoft.KeyVault(...)`）が、そのまま環境変数に入るからです。`true` だけでは、解決できたとは言えません
 
 ### 9. ポータルで、参照の状態を見る
 
@@ -146,11 +146,11 @@ APP_ID=$(az webapp show --resource-group $RG --name $APP_NAME --query id -o tsv)
 az rest --method post --url "$APP_ID/config/configreferences/appsettings/refresh?api-version=2022-03-01" --query "value[].{name:name, status:properties.status}" -o table
 ```
 
-- App Service は、参照で取ってきた値を覚えておき、24 時間ごとに取り直します。最後のコマンドで、今すぐ読み直させます。`API_KEY` の `Status` が `Resolved` なら、参照が解決できています
-- `AccessToKeyVaultDenied` のままなら、ロールが行き渡るまで1〜2分待って、最後のコマンドをもう一度実行します
-- 1分ほど待ってから、`curl https://$HOST/` を実行します。`host` の値が手順8と変わっていれば、読み直したあとに、コンテナーが入れ替わっています
+- App Service は、参照で取ってきた値を覚えておき、24 時間ごとに取り直します（アプリの設定を変えたときも、すぐに取り直します）。最後のコマンドで、今すぐ読み直させます。`API_KEY` の `Status` が `Resolved` なら、参照が解決できています
+- `AccessToKeyVaultDenied` のままなら、ロールが行き渡るまで数分かかることがあります（手順3と同じです）。少し待って、最後のコマンドをもう一度実行します
+- 1分ほど待ってから、`curl https://$HOST/` を実行します。`api_key_set` は、解決できなかった手順8と同じ `true` です。アプリの応答だけでは区別できないので、参照の状態（`Status` やポータルの印）で確かめます
 - ポータルの環境変数の画面で **更新** を押すと、**キー コンテナー** に緑のチェックが付きます。リンクを選ぶと、状態は `Resolved` です
-- 左のメニューの **デプロイ** → **デプロイ センター** を選ぶと、使っているレジストリ・イメージ・タグと、認証にマネージド ID を使っていることが見られます
+- 左のメニューの **デプロイ** → **デプロイ センター** を選ぶと、使っているレジストリ・イメージ・イメージ タグと、認証にマネージド ID を使っていることが見られます
 
 ### 11. 後片付け
 
@@ -161,7 +161,7 @@ az group exists --name $RG
 
 `false` と出れば、リソースグループは削除できています。
 
-Key Vault は、リソースグループを消しても、論理削除の状態で残ります（同じ名前がしばらく使えません）。完全に消します。
+Key Vault は、リソースグループを消しても、論理削除の状態で残ります（既定で 90 日。そのあいだ、同じ名前を使えません）。完全に消します。
 
 ```bash
 az keyvault list-deleted --query "[?name=='$KV_NAME'].name" -o tsv
