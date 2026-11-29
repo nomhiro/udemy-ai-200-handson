@@ -55,8 +55,11 @@ README のコマンドは bash で書いています。Windows では Git Bash �
 ```
 udemy-ai-200-handson/
 ├── .devcontainer/        # Codespaces の環境（Python 3.12・Azure CLI・Bicep）
-└── 00_intro/
-    └── L0-2_setup/       # 環境の準備（予算とアラート・後片付けの練習）
+├── 00_intro/
+│   └── L0-2_setup/       # 環境の準備（予算とアラート・後片付けの練習）
+└── 01_containers/
+    ├── app/              # 第1章のサンプルアプリ（Flask の Web アプリと、Service Bus の worker）
+    └── L1-2_acr/         # ACR でイメージをビルドし、管理する
 ```
 
 レクチャーは講座の進みに合わせて足していきます。
