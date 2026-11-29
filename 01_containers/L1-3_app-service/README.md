@@ -1,0 +1,159 @@
+# L1-3 App Service にコンテナーをデプロイする
+
+このレクチャーでは、第1章のサンプルアプリのイメージを、Azure App Service で動かします。イメージは、ACR の管理者ユーザーを使わずに、アプリのマネージド ID で取得します。アプリ設定で環境変数を渡し、シークレットは Key Vault 参照で渡します。
+
+- 作るもの: リソースグループ 1つ（`rg-ai200-l1-3`）、ACR 1つ（Basic）、App Service プラン 1つ（Linux・B1）、Web アプリ 1つ、Key Vault 1つ。最後に、リソースグループごと削除し、Key Vault を完全に消します
+- リソースグループを消すまで、料金がかかることがあります。料金はリージョンや SKU で変わるので、料金のページで確かめてください
+- 手元に Docker が無くても進められます。イメージのビルドは ACR の上で動きます
+- サンプルアプリは [../app](../app) です。`/` にアクセスすると、環境変数 `GREETING` の文、イメージのバージョン、コンテナーのホスト名、`API_KEY` が渡されたかどうかを返します
+
+## 前提
+
+- [L0-2](../../00_intro/L0-2_setup/README.md) の手順で、Azure にサインインしていること
+- [L1-2](../L1-2_acr/README.md) を終えていること（ACR は消してあって構いません。手順2で作り直します）
+
+### 1. 変数を決める
+
+```bash
+cd 01_containers/app
+RG=rg-ai200-l1-3
+LOCATION=japaneast
+SUFFIX=$RANDOM
+ACR_NAME=ai200acr$SUFFIX
+APP_NAME=ai200-app-$SUFFIX
+KV_NAME=ai200-kv-$SUFFIX
+echo $SUFFIX
+```
+
+ACR・Web アプリ・Key Vault の名前は、Azure 全体で重ならない名前にします。`$RANDOM` で末尾に数字を付けています。
+
+ターミナルを開き直すと変数は消えます。そのときは、表示された数字を `SUFFIX=` に入れて、手順1をやり直します。
+
+Windows の Git Bash で進めるときは、先に `export MSYS_NO_PATHCONV=1` を実行します。`--scope` に渡すリソースの ID（`/subscriptions/...`）が、Windows のパスに書き換えられるのを防ぎます。Codespaces では要りません。
+
+### 2. 事前準備：ACR を作り、イメージを作り直す
+
+L1-2 と同じイメージを作ります。
+
+```bash
+az group create --name $RG --location $LOCATION --query properties.provisioningState -o tsv
+az acr create --resource-group $RG --name $ACR_NAME --sku Basic --query "{loginServer:loginServer, adminUserEnabled:adminUserEnabled}" -o table
+az acr build --registry $ACR_NAME --image webapp:v1 --build-arg APP_VERSION=v1 .
+```
+
+最後に `Run ID: ... was successful` と出れば、ACR に `webapp:v1` ができています。`adminUserEnabled` は `False` のままにします。
+
+### 3. 事前準備：Key Vault にシークレットを置く
+
+Key Vault の作り方と権限は、第6章で詳しく扱います。ここでは、アプリに渡すシークレットを1つ置くだけにします。
+
+```bash
+az keyvault create --name $KV_NAME --resource-group $RG --location $LOCATION --enable-rbac-authorization true --query "{name:name, rbac:properties.enableRbacAuthorization}" -o table
+KV_ID=$(az keyvault show --name $KV_NAME --query id -o tsv)
+MY_ID=$(az ad signed-in-user show --query id -o tsv)
+az role assignment create --assignee-object-id $MY_ID --assignee-principal-type User --role "Key Vault Secrets Officer" --scope $KV_ID -o none
+az keyvault secret set --vault-name $KV_NAME --name api-key --value "$(openssl rand -hex 16)" -o none
+```
+
+- 自分に「Key Vault Secrets Officer」のロールを付けて、シークレットを書けるようにしています
+- シークレットの値は、`openssl rand` で作った乱数です。`-o none` で、値を画面に出しません
+- 最後のコマンドが `Forbidden` で失敗したら、ロールが行き渡るまで1〜5分待って、もう一度実行します
+
+### 4. App Service プランを作る
+
+```bash
+az appservice plan create --name plan-ai200-l1-3 --resource-group $RG --is-linux --sku B1 --query "{name:name, sku:sku.name, kind:kind}" -o table
+```
+
+App Service プランは、アプリを動かすマシンの大きさを決めます。このイメージは Linux のコンテナーなので、Linux のプランにします。
+
+### 5. Web アプリを作る（マネージド ID で ACR から取得する）
+
+```bash
+ACR_ID=$(az acr show --name $ACR_NAME --query id -o tsv)
+az webapp create --resource-group $RG --plan plan-ai200-l1-3 --name $APP_NAME \
+  --container-image-name $ACR_NAME.azurecr.io/webapp:v1 \
+  --assign-identity '[system]' --role AcrPull --scope $ACR_ID \
+  --acr-use-identity --acr-identity '[system]' \
+  --query "{name:name, state:state, host:defaultHostName}" -o table
+```
+
+- `--container-image-name`: 動かすイメージです（`<ACR の名前>.azurecr.io/webapp:v1`）
+- `--assign-identity '[system]'`: アプリに、システム割り当てのマネージド ID を付けます
+- `--role AcrPull --scope $ACR_ID`: その ID に、この ACR からイメージを取得するだけのロール（AcrPull）を付けます。`--role` を省くと、共同作成者（Contributor）になります
+- `--acr-use-identity --acr-identity '[system]'`: イメージの取得に、その ID を使います
+
+`Retrying role assignment creation` と出ることがあります。ロールの割り当てを、CLI が自動でやり直しています。
+
+イメージの取得にマネージド ID を使う設定になったかを確かめます。
+
+```bash
+az webapp config show --resource-group $RG --name $APP_NAME --query "{acrUseManagedIdentityCreds:acrUseManagedIdentityCreds, image:linuxFxVersion}" -o json
+```
+
+`acrUseManagedIdentityCreds` が `true` なら、ACR の管理者ユーザーもパスワードも使わずに、マネージド ID でイメージを取得する設定です。取得できたかは、手順6の `curl` で確かめます。
+
+### 6. ポートを伝えて、アクセスする
+
+サンプルアプリは、ポート 8000 で待ち受けます。App Service の既定のポート（80）と違うので、アプリ設定 `WEBSITES_PORT` で、App Service に伝えます。
+
+```bash
+az webapp config appsettings set --resource-group $RG --name $APP_NAME --settings WEBSITES_PORT=8000 -o table
+HOST=$(az webapp show --resource-group $RG --name $APP_NAME --query defaultHostName -o tsv)
+curl https://$HOST/
+```
+
+`"version":"v1"` と `"message":"Hello from a container"` が返れば、ACR のイメージが App Service で動いています。返らないとき（エラーやタイムアウト）は、1分ほど待ってから、もう一度 `curl` を実行します。
+
+### 7. 環境変数を渡す
+
+```bash
+az webapp config appsettings set --resource-group $RG --name $APP_NAME --settings GREETING="Hello from App Service" -o table
+curl https://$HOST/
+```
+
+- アプリ設定は、環境変数として、コンテナーに渡されます。アプリは `GREETING` を読んで返します
+- 設定を変えると、アプリが再起動します。`message` が変わるまで、1分ほどかかることがあります。古い値のときは、少し待ってから `curl` をやり直します
+- `host` の値が変わっていれば、新しいコンテナーに入れ替わっています
+
+### 8. シークレットを Key Vault 参照で渡す
+
+アプリの ID に、シークレットを読むだけのロール「Key Vault Secrets User」を付けてから、アプリ設定に Key Vault 参照を書きます。
+
+```bash
+APP_PRINCIPAL=$(az webapp identity show --resource-group $RG --name $APP_NAME --query principalId -o tsv)
+az role assignment create --assignee-object-id $APP_PRINCIPAL --assignee-principal-type ServicePrincipal --role "Key Vault Secrets User" --scope $KV_ID -o none
+az webapp config appsettings set --resource-group $RG --name $APP_NAME --settings "API_KEY=@Microsoft.KeyVault(VaultName=$KV_NAME;SecretName=api-key)" -o table
+curl https://$HOST/
+```
+
+- アプリ設定の値に、シークレットの値ではなく、`@Microsoft.KeyVault(VaultName=<Key Vault の名前>;SecretName=<シークレットの名前>)` を書きます。アプリのコードは、ふつうの環境変数として `API_KEY` を読むだけです
+- `"api_key_set":true` になるまで、1分ほどかかることがあります
+- 参照が解決できないときは、参照の文字列（`@Microsoft.KeyVault(...)`）が、そのまま環境変数に入ります。そのため、`api_key_set` が `true` でも、解決できたとは限りません。手順9で、ポータルの状態を確かめます
+
+### 9. ポータルで確かめる
+
+1. [Azure ポータル](https://portal.azure.com) の上の検索欄に `app services` と入れ、サービスの候補の **App Services** を選ぶ
+2. 一覧の絞り込みの欄に `ai200` と入れ、作った Web アプリを選ぶ
+3. 左のメニューの **設定** → **環境変数** を選び、**アプリ設定** タブを見る。`API_KEY` のソースが **Key vault** になっていて、緑のチェックが付いていれば、参照が解決できています
+4. `API_KEY` を選ぶと、Key Vault 参照の状態が表示されます
+5. 左のメニューの **デプロイ** → **デプロイ センター** を選ぶと、レジストリ・イメージ・タグと、認証にマネージド ID を使っていることが見られます
+
+### 10. 後片付け
+
+```bash
+az group delete --name $RG --yes
+az group exists --name $RG
+```
+
+`false` と出れば、リソースグループは削除できています。
+
+Key Vault は、リソースグループを消しても、論理削除の状態で残ります（同じ名前がしばらく使えません）。完全に消します。
+
+```bash
+az keyvault list-deleted --query "[?name=='$KV_NAME'].name" -o tsv
+az keyvault purge --name $KV_NAME --location $LOCATION
+az keyvault list-deleted --query "[?name=='$KV_NAME'].name" -o tsv
+```
+
+1回目に名前が出て、purge のあとの2回目に何も出なければ、完全に消えています。ポータルの App Services の一覧も更新して、0 件になったことを確かめます。
