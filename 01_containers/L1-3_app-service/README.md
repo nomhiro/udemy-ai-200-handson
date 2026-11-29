@@ -143,10 +143,10 @@ curl https://$HOST/
 APP_PRINCIPAL=$(az webapp identity show --resource-group $RG --name $APP_NAME --query principalId -o tsv)
 az role assignment create --assignee-object-id $APP_PRINCIPAL --assignee-principal-type ServicePrincipal --role "Key Vault Secrets User" --scope $KV_ID -o none
 APP_ID=$(az webapp show --resource-group $RG --name $APP_NAME --query id -o tsv)
-az rest --method post --url "$APP_ID/config/configreferences/appsettings/refresh?api-version=2022-03-01"
+az rest --method post --url "$APP_ID/config/configreferences/appsettings/refresh?api-version=2022-03-01" --query "value[].{name:name, status:properties.status}" -o table
 ```
 
-- App Service は、参照で取ってきた値を覚えておき、24 時間ごとに取り直します。権限を付けただけでは、すぐには読み直しません。最後のコマンドで、Key Vault 参照を今すぐ読み直させます
+- App Service は、参照で取ってきた値を覚えておき、24 時間ごとに取り直します。権限を付けただけでは、すぐには読み直しません。最後のコマンドで、Key Vault 参照を今すぐ読み直させます。`API_KEY` の `Status` が `Resolved` なら、参照が解決できています
 - ポータルの環境変数の画面を更新し、`API_KEY` を選びます。解決できたと表示されれば、シークレットの値がアプリに渡っています
 - 左のメニューの **デプロイ** → **デプロイ センター** を選ぶと、使っているレジストリ・イメージ・タグが見られます
 
