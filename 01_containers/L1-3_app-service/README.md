@@ -132,12 +132,12 @@ curl https://$HOST/
 
 1. [Azure ポータル](https://portal.azure.com) の上の検索欄に `app services` と入れ、サービスの候補の **App Services** を選ぶ
 2. 一覧の絞り込みの欄に `ai200` と入れ、作った Web アプリを選ぶ
-3. 左のメニューの **設定** → **環境変数** を選び、**アプリ設定** タブで `API_KEY` を見る
-4. `API_KEY` を選ぶと、Key Vault 参照の状態が表示されます。権限が無いので、解決できていないと表示されます
+3. 左のメニューの **設定** → **環境変数** を選び、**アプリ設定** タブを見る。`API_KEY` のソースの列が **キー コンテナー** で、赤い ✕ が付いています
+4. その **キー コンテナー** のリンクを選ぶと、**Key Vault 参照の詳細** が開きます。状態は `AccessToKeyVaultDenied` で、アプリが Key Vault へのアクセスを拒否されたことが分かります
 
 ### 10. アプリの ID に権限を付けて、参照を読み直させる
 
-アプリの ID に、シークレットを読むだけのロール「Key Vault Secrets User」を付けます。
+アプリの ID に、シークレットを読むだけのロール「Key Vault Secrets User」を付けてから、Key Vault 参照を読み直させます。
 
 ```bash
 APP_PRINCIPAL=$(az webapp identity show --resource-group $RG --name $APP_NAME --query principalId -o tsv)
@@ -146,9 +146,11 @@ APP_ID=$(az webapp show --resource-group $RG --name $APP_NAME --query id -o tsv)
 az rest --method post --url "$APP_ID/config/configreferences/appsettings/refresh?api-version=2022-03-01" --query "value[].{name:name, status:properties.status}" -o table
 ```
 
-- App Service は、参照で取ってきた値を覚えておき、24 時間ごとに取り直します。権限を付けただけでは、すぐには読み直しません。最後のコマンドで、Key Vault 参照を今すぐ読み直させます。`API_KEY` の `Status` が `Resolved` なら、参照が解決できています
-- ポータルの環境変数の画面を更新し、`API_KEY` を選びます。解決できたと表示されれば、シークレットの値がアプリに渡っています
-- 左のメニューの **デプロイ** → **デプロイ センター** を選ぶと、使っているレジストリ・イメージ・タグが見られます
+- App Service は、参照で取ってきた値を覚えておき、24 時間ごとに取り直します。最後のコマンドで、今すぐ読み直させます。`API_KEY` の `Status` が `Resolved` なら、参照が解決できています
+- `AccessToKeyVaultDenied` のままなら、ロールが行き渡るまで1〜2分待って、最後のコマンドをもう一度実行します
+- 1分ほど待ってから、`curl https://$HOST/` を実行します。`host` の値が手順8と変わっていれば、読み直したあとに、コンテナーが入れ替わっています
+- ポータルの環境変数の画面で **更新** を押すと、**キー コンテナー** に緑のチェックが付きます。リンクを選ぶと、状態は `Resolved` です
+- 左のメニューの **デプロイ** → **デプロイ センター** を選ぶと、使っているレジストリ・イメージ・タグと、認証にマネージド ID を使っていることが見られます
 
 ### 11. 後片付け
 
