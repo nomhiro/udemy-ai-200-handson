@@ -35,7 +35,7 @@ az group create --name $RG --location $LOCATION --query properties.provisioningS
 az acr create --resource-group $RG --name $ACR_NAME --sku Basic --query "{loginServer:loginServer, sku:sku.name, adminUserEnabled:adminUserEnabled}" -o table
 ```
 
-- `Basic` は、学び始めの用途に向いた、費用を抑えた SKU です。ビルドやタスクの機能は、どの SKU でも同じように使えます
+- `Basic` は、学び始めの用途に向いた、費用を抑えた SKU です。Premium だけの機能（タスクの専用エージェント プールなど）もありますが、このハンズオンのビルドとタスクは Basic で動きます
 - `adminUserEnabled` が `False` になっています。ACR の管理者ユーザーは、既定で無効です。このハンズオンでは有効にしません
 
 ### 3. Dockerfile を読む
