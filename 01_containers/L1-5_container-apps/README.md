@@ -51,11 +51,11 @@ az acr build --registry $ACR_NAME --image webapp:v2 --build-arg APP_VERSION=v2 .
 ### 3. Container Apps の環境を作る
 
 ```bash
-az containerapp env create --name $ENV_NAME --resource-group $RG --location $LOCATION \
+az containerapp env create --name $ENV_NAME --resource-group $RG --location $LOCATION --logs-destination log-analytics \
   --query "{state:properties.provisioningState, logs:properties.appLogsConfiguration.destination}" -o table
 ```
 
-環境は、コンテナー アプリを囲む境界です。ログの送り先として、Log Analytics のワークスペースも同じリソースグループにできます。`logs` の列に `log-analytics` と出ます。作り終わるまで約4分かかります。
+環境は、コンテナー アプリを囲む境界です。`--logs-destination log-analytics` で、ログの送り先を Log Analytics にします。Log Analytics のワークスペースは、同じリソースグループに一緒にできます。`logs` の列に `log-analytics` と出ます。作り終わるまで約4分かかります。
 
 ### 4. Web アプリを作る
 
@@ -63,13 +63,14 @@ az containerapp env create --name $ENV_NAME --resource-group $RG --location $LOC
 az containerapp create --name $APP --resource-group $RG --environment $ENV_NAME \
   --image $ACR_NAME.azurecr.io/webapp:v1 --revision-suffix v1 \
   --registry-server $ACR_NAME.azurecr.io --registry-identity system \
-  --ingress external --target-port 8000 \
+  --ingress external --target-port 8000 --min-replicas 1 \
   --query "{fqdn:properties.configuration.ingress.fqdn, revision:properties.latestRevisionName}" -o table
 FQDN=$(az containerapp show --name $APP --resource-group $RG --query properties.configuration.ingress.fqdn -o tsv)
 ```
 
 - `--registry-identity system` で、アプリにシステム割り当てのマネージド ID を付け、その ID で ACR からイメージを取ります。パスワードは使いません
 - `--ingress external --target-port 8000` で、インターネットから届くようにし、アプリが待ち受ける 8000 番に渡します
+- `--min-replicas 1` で、レプリカを常に1つ以上動かします。既定の 0 のままだと、しばらくアクセスが無いとレプリカが 0 になり、次の最初の答えが遅れることがある（コールド スタート）ので、このハンズオンでは 1 にします。レプリカが動いているあいだは、料金がかかることがあります
 - `--revision-suffix v1` で、リビジョンの名前を `ai200-web--v1` にします。リビジョンの名前は、アプリの名前と suffix を `--` でつないだものです
 
 アプリの ID に、ACR からの取得だけを許す AcrPull のロールが付いたことを確かめます。

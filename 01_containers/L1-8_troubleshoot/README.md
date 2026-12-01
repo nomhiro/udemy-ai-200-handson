@@ -11,7 +11,7 @@
 
 - 作るもの: リソースグループ 1つ（`rg-ai200-l1-8`）に、ACR 1つ（Basic）、Container Apps の環境 1つとコンテナー アプリ 2つ、Service Bus の名前空間 1つ（Basic）、AKS のクラスター 1つ（ノード 1台）。最後に、リソースグループごと削除します
 - リソースグループを消すまで、料金がかかることがあります。AKS のノードは仮想マシンとして料金がかかります。料金はリージョンや SKU で変わるので、料金のページで確かめてください
-- 事前準備に約15分かかります（環境の作成に約4分、クラスターの作成に約6分）。失敗が画面に出るまで、約5分待つ手順もあります
+- 事前準備に約10分かかります。失敗が画面に出るまで、2〜3分待つ手順もあります。後片付けの削除には、20分以上かかることがあります
 
 ## 前提
 
@@ -44,11 +44,11 @@ az extension add --name containerapp --upgrade
 az group create --name $RG --location $LOCATION --query properties.provisioningState -o tsv
 az acr create --resource-group $RG --name $ACR_NAME --sku Basic --query loginServer -o tsv
 az acr build --registry $ACR_NAME --image webapp:v1 --build-arg APP_VERSION=v1 .
-az containerapp env create --name $ENV_NAME --resource-group $RG --location $LOCATION --query properties.provisioningState -o tsv
+az containerapp env create --name $ENV_NAME --resource-group $RG --location $LOCATION --logs-destination log-analytics --query properties.provisioningState -o tsv
 az containerapp create --name $APP --resource-group $RG --environment $ENV_NAME \
   --image $ACR_NAME.azurecr.io/webapp:v1 --revision-suffix v1 \
   --registry-server $ACR_NAME.azurecr.io --registry-identity system \
-  --ingress external --target-port 8000 --query properties.latestRevisionName -o tsv
+  --ingress external --target-port 8000 --min-replicas 1 --query properties.latestRevisionName -o tsv
 FQDN=$(az containerapp show --name $APP --resource-group $RG --query properties.configuration.ingress.fqdn -o tsv)
 az servicebus namespace create --name $SB_NAME --resource-group $RG --location $LOCATION --sku Basic --query provisioningState -o tsv
 az servicebus queue create --name orders --namespace-name $SB_NAME --resource-group $RG --query name -o tsv
@@ -58,7 +58,7 @@ az aks create --resource-group $RG --name $AKS_NAME \
   --generate-ssh-keys --attach-acr $ACR_NAME --query provisioningState -o tsv
 ```
 
-最後のコマンドが `Succeeded` と出たら、次に進みます。
+最後のコマンドが `Succeeded` と出たら、次に進みます。Web アプリは、最小のレプリカ数を 1 にしています。0 にならないので、待ったあとでも、すぐに答えが返ります。
 
 ## Container Apps
 
@@ -90,7 +90,7 @@ az containerapp revision list --name $APP --resource-group $RG \
   --query "[].{name:name, running:properties.runningState, traffic:properties.trafficWeight}" -o table
 ```
 
-`ai200-web--v9` は `Activating` のままで、約5分後に `ActivationFailed` になります。一覧の `traffic` は、v9 が 100、v1 が 0 と出ます。ところが、curl すると、v1 が答えます。リビジョンのモードはシングルなので、新しいリビジョンの準備ができるまで、トラフィックは v1 に残ります。一覧の割合は設定で、実際に答えているリビジョンは、応答で確かめます。
+`ai200-web--v9` は `Activating` のまま進みません（時間がたつと `ActivationFailed` に変わることもあります）。一覧の `traffic` は、v9 が 100、v1 が 0 と出ます。ところが、curl すると、v1 が答えます。リビジョンのモードはシングルなので、新しいリビジョンの準備ができるまで、トラフィックは v1 に残ります。一覧の割合は設定で、実際に答えているリビジョンは、応答で確かめます。
 
 ```bash
 curl -s -m 10 https://$FQDN/
@@ -188,7 +188,7 @@ POD=$(kubectl get pods --no-headers | awk '$3!="Running"{print $1}' | head -1)
 kubectl describe pod $POD | sed -n '/^Events:/,$p'
 ```
 
-`Failed to pull image ...webapp:v9` と、`NotFound` が出ます。ACR に、そのタグのイメージがありません。Events は、起きてから1時間で消えます。
+`Failed to pull image ...webapp:v9` と、`NotFound` が出ます。ACR に、そのタグのイメージがありません。同じメッセージの後ろに `401 Unauthorized` も出ますが、これは認証なしで取り直そうとした分です（`failed to fetch anonymous token`）。Events は、起きてから1時間で消えます。
 
 1つ前に戻して直します。
 
@@ -203,17 +203,18 @@ kubectl rollout status deployment/webapp
 
 ```bash
 kubectl apply -f ../L1-8_troubleshoot/service-typo.yaml
+sleep 10
 curl -s -m 10 -o /dev/null -w '%{http_code}\n' http://$IP/
 ```
 
-`000` と出ます。10秒待っても、答えが返りません。Service が、どの Pod につながっているかを見ます。
+apply のあと、変更が反映されるまで10秒待ってから curl しています。`000` と出ます。答えが返らないまま、curl が10秒で打ち切っています。Service が、どの Pod につながっているかを見ます。
 
 ```bash
 kubectl describe service webapp | grep -E "Selector|Endpoints"
 kubectl get pods --show-labels
 ```
 
-- Service の `Selector` は `app=web-app` で、`Endpoints` は `<none>` です。つながっている Pod がありません
+- Service の `Selector` は `app=web-app` で、`Endpoints` には何も出ません（kubectl の版によっては `<none>` と出ます）。つながっている Pod がありません
 - Pod のラベルは `app=webapp` です。Service のセレクターと Pod のラベルが合っていないので、Service は Pod を見つけられません
 
 Pod そのものが答えるかを、Service を通さずに確かめます。`kubectl port-forward` は、手元のポートを、Pod のポートにつなぎます。
@@ -244,4 +245,4 @@ az group exists --name $RG
 az group exists --name $NODE_RG
 ```
 
-2つとも `false` と出れば、削除できています。
+`az group delete` は、削除が終わるまで戻りません。2つとも `false` と出れば、削除できています。
