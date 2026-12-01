@@ -2,7 +2,7 @@
 
 このレクチャーでは、第1章のサンプルアプリを Azure Container Apps で動かします。v1 と v2 の2つのリビジョンにトラフィックを分けて、答えたバージョンを数えます。そのあと、Service Bus のキューにメッセージを送り、キューの件数に合わせてレプリカの数が増え、0 に戻るまでを数えます。
 
-- 作るもの: リソースグループ 1つ（`rg-ai200-l1-5`）、ACR 1つ（Basic）、Container Apps の環境 1つ（Log Analytics のワークスペースも一緒にできます）、コンテナー アプリ 2つ（Web アプリと worker）、Service Bus の名前空間 1つ（Basic）とキュー 1つ。最後に、リソースグループごと削除します
+- 作るもの: リソースグループ 1つ（`rg-ai200-l1-5`）、ACR 1つ（Basic）、Container Apps の環境 1つ、コンテナー アプリ 2つ（Web アプリと worker）、Service Bus の名前空間 1つ（Basic）とキュー 1つ。最後に、リソースグループごと削除します
 - リソースグループを消すまで、料金がかかることがあります。料金はリージョンや SKU で変わるので、料金のページで確かめてください
 - 待ち時間が長い手順があります。環境の作成に約4分、レプリカが 0 に戻るまでに約5分かかります
 - サンプルアプリは [../app](../app) です。Web アプリ（`app.py`）は、`/` で、イメージのバージョンと、答えたコンテナーのホスト名を返します。worker（`worker.py`）は、キューからメッセージを1件ずつ受け取って処理します。どちらも同じイメージに入っています
@@ -51,11 +51,14 @@ az acr build --registry $ACR_NAME --image webapp:v2 --build-arg APP_VERSION=v2 .
 ### 3. Container Apps の環境を作る
 
 ```bash
-az containerapp env create --name $ENV_NAME --resource-group $RG --location $LOCATION --logs-destination log-analytics \
+az containerapp env create --name $ENV_NAME --resource-group $RG --location $LOCATION --logs-destination azure-monitor \
   --query "{state:properties.provisioningState, logs:properties.appLogsConfiguration.destination}" -o table
 ```
 
-環境は、コンテナー アプリを囲む境界です。`--logs-destination log-analytics` で、ログの送り先を Log Analytics にします。Log Analytics のワークスペースは、同じリソースグループに一緒にできます。`logs` の列に `log-analytics` と出ます。作り終わるまで約4分かかります。
+環境は、コンテナー アプリを囲む境界です。`--logs-destination azure-monitor` で、ログの送り先を Azure Monitor にします。`logs` の列に `azure-monitor` と出ます。作り終わるまで数分かかります。
+
+- ログをあとから調べるには、診断設定で送り先（Log Analytics のワークスペースなど）を決めます。このハンズオンでは決めません。その場のログは、`az containerapp logs show` で見られます
+- ログの送り先を Log Analytics に直接する `log-analytics` は、Learn で古い方式（legacy）とされ、Azure Monitor への切り替えが勧められています
 
 ### 4. Web アプリを作る
 

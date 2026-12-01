@@ -11,7 +11,7 @@
 
 - 作るもの: リソースグループ 1つ（`rg-ai200-l1-8`）に、ACR 1つ（Basic）、Container Apps の環境 1つとコンテナー アプリ 2つ、Service Bus の名前空間 1つ（Basic）、AKS のクラスター 1つ（ノード 1台）。最後に、リソースグループごと削除します
 - リソースグループを消すまで、料金がかかることがあります。AKS のノードは仮想マシンとして料金がかかります。料金はリージョンや SKU で変わるので、料金のページで確かめてください
-- 事前準備に約10分かかります。失敗が画面に出るまで、2〜3分待つ手順もあります。後片付けの削除には、20分以上かかることがあります
+- 事前準備に10〜15分ほどかかります。失敗が画面に出るまで、2〜3分待つ手順もあります。後片付けの削除には、20分以上かかることがあります
 
 ## 前提
 
@@ -44,7 +44,7 @@ az extension add --name containerapp --upgrade
 az group create --name $RG --location $LOCATION --query properties.provisioningState -o tsv
 az acr create --resource-group $RG --name $ACR_NAME --sku Basic --query loginServer -o tsv
 az acr build --registry $ACR_NAME --image webapp:v1 --build-arg APP_VERSION=v1 .
-az containerapp env create --name $ENV_NAME --resource-group $RG --location $LOCATION --logs-destination log-analytics --query properties.provisioningState -o tsv
+az containerapp env create --name $ENV_NAME --resource-group $RG --location $LOCATION --logs-destination azure-monitor --query properties.provisioningState -o tsv
 az containerapp create --name $APP --resource-group $RG --environment $ENV_NAME \
   --image $ACR_NAME.azurecr.io/webapp:v1 --revision-suffix v1 \
   --registry-server $ACR_NAME.azurecr.io --registry-identity system \
@@ -102,7 +102,7 @@ curl -s -m 10 https://$FQDN/
 az containerapp logs show --name $APP --resource-group $RG --type system --tail 100 --format json | grep v9 | grep -o '"Msg": "[^"]*' | sort | uniq -c
 ```
 
-`Image ... webapp:v9 not found in registry.` と出ます。ACR に、そのタグのイメージがありません。正しいタグで更新し直して直します。
+`Image ... webapp:v9 not found in registry.` と出ます。何も出ないときは、1分ほど待ってからやり直します。ACR に、そのタグのイメージがありません。正しいタグで更新し直して直します。
 
 ```bash
 az containerapp update --name $APP --resource-group $RG --image $ACR_NAME.azurecr.io/webapp:v1 --revision-suffix v1fix --query properties.latestRevisionName -o tsv
@@ -188,7 +188,7 @@ POD=$(kubectl get pods --no-headers | awk '$3!="Running"{print $1}' | head -1)
 kubectl describe pod $POD | sed -n '/^Events:/,$p'
 ```
 
-`Failed to pull image ...webapp:v9` と、`NotFound` が出ます。ACR に、そのタグのイメージがありません。同じメッセージの後ろに `401 Unauthorized` も出ますが、これは認証なしで取り直そうとした分です（`failed to fetch anonymous token`）。Events は、起きてから1時間で消えます。
+`Failed to pull image ...webapp:v9` と、`NotFound` が出ます。ACR に、そのタグのイメージがありません。同じメッセージの後ろに `401 Unauthorized` も出ます。イメージの名前やタグが違うと、AKS は認証なしでの取得も試すので、401 も一緒に出ます。同じ ACR の v1 は取れているので、権限の問題ではありません。読むのは `NotFound` の部分です。Events は、起きてから1時間で消えます。
 
 1つ前に戻して直します。
 
@@ -207,14 +207,14 @@ sleep 10
 curl -s -m 10 -o /dev/null -w '%{http_code}\n' http://$IP/
 ```
 
-apply のあと、変更が反映されるまで10秒待ってから curl しています。`000` と出ます。答えが返らないまま、curl が10秒で打ち切っています。Service が、どの Pod につながっているかを見ます。
+apply のあと、変更が反映されるまで10秒待ってから curl しています。`000` と出ます。答えが返らないまま、curl が10秒で打ち切っています。`200` と出たときは、まだ前の設定で届いています。数秒待ってから、curl の行をやり直します。Service が、どの Pod につながっているかを見ます。
 
 ```bash
 kubectl describe service webapp | grep -E "Selector|Endpoints"
 kubectl get pods --show-labels
 ```
 
-- Service の `Selector` は `app=web-app` で、`Endpoints` には何も出ません（kubectl の版によっては `<none>` と出ます）。つながっている Pod がありません
+- Service の `Selector` は `app=web-app` で、`Endpoints` には何も出ません。つながっている Pod がありません
 - Pod のラベルは `app=webapp` です。Service のセレクターと Pod のラベルが合っていないので、Service は Pod を見つけられません
 
 Pod そのものが答えるかを、Service を通さずに確かめます。`kubectl port-forward` は、手元のポートを、Pod のポートにつなぎます。
