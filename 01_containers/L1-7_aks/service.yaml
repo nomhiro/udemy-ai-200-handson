@@ -1,0 +1,12 @@
+# L1-7: Deployment の Pod に、外から届くようにする Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: webapp
+spec:
+  type: LoadBalancer
+  selector:
+    app: webapp
+  ports:
+    - port: 80
+      targetPort: 8000

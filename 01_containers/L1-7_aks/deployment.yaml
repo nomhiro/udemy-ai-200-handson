@@ -1,0 +1,34 @@
+# L1-7: 第1章のサンプルアプリを、3つの Pod で動かす Deployment
+# <ACR_NAME> は、apply するときに sed で ACR の名前に置き換える（README の手順5）
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webapp
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: webapp
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1        # 更新の途中で、replicas より多く作ってよい Pod の数
+      maxUnavailable: 0  # 更新の途中で、止めてよい Pod の数（0 なら、3つが答え続ける）
+  template:
+    metadata:
+      labels:
+        app: webapp
+    spec:
+      containers:
+        - name: webapp
+          image: <ACR_NAME>.azurecr.io/webapp:v1
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
