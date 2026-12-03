@@ -98,7 +98,7 @@ kubectl get pods
 ```
 
 - apply すると `deployment.apps/webapp configured` と出ます。すでにある Deployment を、マニフェストの内容に合わせて更新します
-- 更新の途中は、v1 と v2 が混ざって答え、最後は v2 だけになります
+- 答えは v1 から v2 に切り替わり、最後は v2 だけになります。v1 が何回答えるかや、v1 と v2 が交互に出るかは、実行のたびに変わります
 - `deployment.yaml` の `maxSurge: 1` は、更新の途中で、3つより1つ多く作ってよいという意味です。`maxUnavailable: 0` は、止めてよい Pod が 0 という意味なので、答える Pod は3つより減りません。新しい Pod の準備ができてから、古い Pod を1つずつ止めます
 - 準備ができたかどうかは、`readinessProbe` で決めた `/health` が答えるかで見ます
 - Pod の名前が、すべて新しい名前に入れ替わります
