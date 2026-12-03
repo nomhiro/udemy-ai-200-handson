@@ -188,7 +188,7 @@ POD=$(kubectl get pods --no-headers | awk '$3!="Running"{print $1}' | head -1)
 kubectl describe pod $POD | sed -n '/^Events:/,$p'
 ```
 
-`Failed to pull image ...webapp:v9` と、`NotFound` が出ます。ACR に、そのタグのイメージがありません。同じメッセージの後ろに `401 Unauthorized` も出ます。イメージの名前やタグが違うと、AKS は認証なしでの取得も試すので、401 も一緒に出ます。同じ ACR の v1 は取れているので、権限の問題ではありません。読むのは `NotFound` の部分です。Events は、起きてから1時間で消えます。
+`Failed to pull image ...webapp:v9` と、`NotFound` が出ます。ACR に、そのタグのイメージがありません。同じメッセージの後ろに `401 Unauthorized` も出ます。AKS はいつも認証なしでの取得も試すので、イメージの名前やタグが違うと、401 も一緒に出ることがあります。同じ ACR の v1 は取れているので、権限の問題ではありません。読むのは `NotFound` の部分です。Events は、起きてから1時間で消えます。
 
 1つ前に戻して直します。
 
@@ -209,7 +209,7 @@ sleep 10
 curl -s -m 10 -o /dev/null -w '%{http_code}\n' http://$IP/
 ```
 
-apply のあと、変更が反映されるまで10秒待ってから curl しています。`000` と出ます。答えが返らないまま、curl が10秒で打ち切っています。`200` と出たときは、まだ前の設定で届いています。数秒待ってから、curl の行をやり直します。Service が、どの Pod につながっているかを見ます。
+apply のあと、変更が反映されるまで10秒待ってから curl しています。`000` と出ます。HTTP の応答を1つも受け取れなかった、という意味です。`200` と出たときは、まだ前の設定で届いています。数秒待ってから、curl の行をやり直します。Service が、どの Pod につながっているかを見ます。
 
 ```bash
 kubectl describe service webapp | grep -E "Selector|Endpoints"
