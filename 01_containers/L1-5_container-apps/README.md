@@ -104,13 +104,14 @@ curl -s -m 10 https://$FQDN/
 リビジョンのモードを multiple にして、トラフィックを v1 に 100% と固定してから、v2 のリビジョンを作ります。
 
 ```bash
-az containerapp revision set-mode --name $APP --resource-group $RG --mode multiple --query properties.configuration.activeRevisionsMode -o tsv
+az containerapp revision set-mode --name $APP --resource-group $RG --mode multiple -o tsv
 az containerapp ingress traffic set --name $APP --resource-group $RG --revision-weight $APP--v1=100 -o table
 az containerapp update --name $APP --resource-group $RG --image $ACR_NAME.azurecr.io/webapp:v2 --revision-suffix v2 --query properties.latestRevisionName -o tsv
 az containerapp revision list --name $APP --resource-group $RG \
   --query "[].{name:name, running:properties.runningState, traffic:properties.trafficWeight}" -o table
 ```
 
+- `set-mode` は、変えたあとのモード（`Multiple`）を返します
 - 割合を固定しないと、トラフィックは「最新のリビジョンに 100%」のままなので、v2 の準備ができた時点で、すべて v2 に移ります
 - 固定してから作ったので、v2 のトラフィックは 0 です。`running` が `Running` になるまで待ちます（1分ほど）
 
