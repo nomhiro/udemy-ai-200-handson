@@ -157,7 +157,7 @@ L1-7 のマニフェストを使います。
 
 ```bash
 sudo az aks install-cli
-az aks get-credentials --resource-group $RG --name $AKS_NAME
+az aks get-credentials --resource-group $RG --name $AKS_NAME --overwrite-existing
 cd ../L1-7_aks
 sed "s/<ACR_NAME>/$ACR_NAME/" deployment.yaml | kubectl apply -f -
 kubectl apply -f service.yaml
@@ -166,7 +166,7 @@ IP=$(kubectl get service webapp -o jsonpath='{.status.loadBalancer.ingress[0].ip
 curl -s -m 10 http://$IP/
 ```
 
-`IP` が空のときは、少し待ってから `IP=` の行をやり直します。
+`--overwrite-existing` は、L1-7 で同じ名前のクラスターの情報を `~/.kube/config` に書いたときに、確かめずに上書きするためです。付けないと `Overwrite? (y/n)` と聞かれます。`IP` が空のときは、少し待ってから `IP=` の行をやり直します。
 
 ### 7. 失敗3：無いタグのイメージに更新する
 
