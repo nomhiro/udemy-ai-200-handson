@@ -197,6 +197,8 @@ kubectl rollout undo deployment/webapp
 kubectl rollout status deployment/webapp
 ```
 
+`rollout undo` では `Warning: resource deployments/webapp was previously managed with 'kubectl apply'.` と出ます。`kubectl apply` で作った Deployment を `rollout undo` で戻しても、apply の記録（`last-applied-configuration`）は戻らない、という注意です。このあと Deployment を apply し直さないので、そのまま進みます。
+
 ### 8. 失敗4：Service のセレクターを間違える
 
 セレクターを間違えた Service（[service-typo.yaml](service-typo.yaml)）で、上書きします。
