@@ -57,10 +57,16 @@ udemy-ai-200-handson/
 ├── .devcontainer/        # Codespaces の環境（Python 3.12・Azure CLI・Bicep）
 ├── 00_intro/
 │   └── L0-2_setup/       # 環境の準備（予算とアラート・後片付けの練習）
-└── 01_containers/
-    ├── app/              # 第1章のサンプルアプリ（Flask の Web アプリと、Service Bus の worker）
-    ├── L1-2_acr/         # ACR でイメージをビルドし、管理する
-    └── L1-3_app-service/ # App Service にコンテナーをデプロイする
+├── 01_containers/
+│   ├── app/              # 第1章のサンプルアプリ（Flask の Web アプリと、Service Bus の worker）
+│   ├── L1-2_acr/         # ACR でイメージをビルドし、管理する
+│   ├── L1-3_app-service/ # App Service にコンテナーをデプロイする
+│   ├── L1-5_container-apps/ # Container Apps のリビジョンと KEDA
+│   ├── L1-7_aks/         # AKS にデプロイし、更新と戻しを試す
+│   └── L1-8_troubleshoot/ # コンテナーの失敗を、ログとイベントで切り分ける
+└── 02_cosmos/
+    ├── data/             # 第2章の会話のメッセージ（messages.json）
+    └── L2-2_sdk/         # Python の SDK で Cosmos DB に接続し、書いて読む
 ```
 
 レクチャーは講座の進みに合わせて足していきます。

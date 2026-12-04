@@ -1,0 +1,10 @@
+[
+  {"id": "m001", "userId": "user-aoi", "role": "user", "text": "Cosmos DB のパーティションキーは、あとから変えられますか？", "createdAt": "2026-12-01T09:00:00Z"},
+  {"id": "m002", "userId": "user-aoi", "role": "assistant", "text": "コンテナーを作ったあとは変えられません。変えるときは、新しいコンテナーを作ってデータを移します。", "createdAt": "2026-12-01T09:00:05Z"},
+  {"id": "m003", "userId": "user-aoi", "role": "user", "text": "読み取りの RU を減らすには、何から見ればいいですか？", "createdAt": "2026-12-01T09:01:00Z"},
+  {"id": "m004", "userId": "user-aoi", "role": "assistant", "text": "まず、ID とパーティションキーが分かる読み取りを、クエリではなくポイント読み取りにできるかを見ます。", "createdAt": "2026-12-01T09:01:06Z"},
+  {"id": "m005", "userId": "user-ren", "role": "user", "text": "Container Apps のレプリカが 0 に戻るまで、どれくらいかかりますか？", "createdAt": "2026-12-02T14:20:00Z"},
+  {"id": "m006", "userId": "user-ren", "role": "assistant", "text": "スケール ルールの条件を満たさなくなってから、待ち時間（既定は 300 秒）が過ぎると 0 に戻ります。", "createdAt": "2026-12-02T14:20:07Z"},
+  {"id": "m007", "userId": "user-ren", "role": "user", "text": "AKS で Pod が ImagePullBackOff になりました。どこを見ればいいですか？", "createdAt": "2026-12-03T10:05:00Z"},
+  {"id": "m008", "userId": "user-ren", "role": "assistant", "text": "kubectl describe pod の Events を見ます。イメージの名前とタグ、レジストリへの権限を確かめます。", "createdAt": "2026-12-03T10:05:09Z"}
+]
