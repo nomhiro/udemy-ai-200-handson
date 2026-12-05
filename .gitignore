@@ -3,3 +3,6 @@ __pycache__/
 .env
 *.pyc
 .azure/
+
+# L2-6 の変更フィードのチェックポイント（受講者ごとの値）
+02_cosmos/L2-6_changefeed/checkpoint.txt

@@ -95,7 +95,7 @@ python vector.py search "Pod がイメージを取得できず起動しません
 
 ### 8. 後片付け
 
-Azure OpenAI のリソースは、削除すると、しばらく削除済みとして残ります。最後に完全に消します（purge）。L2-6 に続けて進むなら、Cosmos DB のアカウントは残し、Azure OpenAI のリソースだけを消してかまいません。
+Azure OpenAI のリソースは、削除すると、しばらく削除済みとして残ります。最後に完全に消します（purge）。L2-6 でも埋め込みモデルを使うので、L2-6 に続けて進むなら、ここでは何も消さずに L2-6 へ進みます。
 
 ```bash
 az cognitiveservices account delete --name $AOAI --resource-group $RG
