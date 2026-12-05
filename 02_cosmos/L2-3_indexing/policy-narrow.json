@@ -1,0 +1,15 @@
+{
+  "indexingMode": "consistent",
+  "includedPaths": [
+    { "path": "/userId/?" },
+    { "path": "/role/?" },
+    { "path": "/createdAt/?" }
+  ],
+  "excludedPaths": [{ "path": "/*" }],
+  "compositeIndexes": [
+    [
+      { "path": "/role", "order": "ascending" },
+      { "path": "/createdAt", "order": "ascending" }
+    ]
+  ]
+}

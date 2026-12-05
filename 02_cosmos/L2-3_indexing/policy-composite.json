@@ -1,0 +1,11 @@
+{
+  "indexingMode": "consistent",
+  "includedPaths": [{ "path": "/*" }],
+  "excludedPaths": [{ "path": "/\"_etag\"/?" }],
+  "compositeIndexes": [
+    [
+      { "path": "/role", "order": "ascending" },
+      { "path": "/createdAt", "order": "ascending" }
+    ]
+  ]
+}
