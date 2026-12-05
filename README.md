@@ -64,9 +64,18 @@ udemy-ai-200-handson/
 │   ├── L1-5_container-apps/ # Container Apps のリビジョンと KEDA
 │   ├── L1-7_aks/         # AKS にデプロイし、更新と戻しを試す
 │   └── L1-8_troubleshoot/ # コンテナーの失敗を、ログとイベントで切り分ける
-└── 02_cosmos/
-    ├── data/             # 第2章の会話のメッセージ（messages.json）
-    └── L2-2_sdk/         # Python の SDK で Cosmos DB に接続し、書いて読む
+├── 02_cosmos/
+│   ├── data/             # 第2章の会話のメッセージ（messages.json）
+│   ├── L2-2_sdk/         # Python の SDK で Cosmos DB に接続し、書いて読む
+│   ├── L2-3_indexing/    # インデックスポリシーを変えて、RU を測る
+│   ├── L2-5_vector/      # Cosmos DB でベクトル検索する
+│   └── L2-6_changefeed/  # 変更フィードで新しいメッセージを受け取る
+└── 03_postgres/
+    ├── data/             # 第3章の社内の文書の塊（chunks.json）
+    ├── L3-2_schema/      # SDK で PostgreSQL に接続し、表を作る
+    ├── L3-3_vector/      # pgvector でベクトル検索し、インデックスで速くする
+    ├── L3-4_rag/         # メタデータで絞り込む RAG の検索
+    └── L3-5_connections/ # 接続を最適化する
 ```
 
 レクチャーは講座の進みに合わせて足していきます。
