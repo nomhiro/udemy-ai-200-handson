@@ -2,6 +2,7 @@
 
   python chat.py write                 メッセージ（../data/messages.json）を書く
   python chat.py history <userId>      あるユーザーの会話を、クエリで時刻順に読む
+  python chat.py find <id> <userId>    1件を、クエリで読む（ポイント読み取りと RU を比べる）
   python chat.py get <id> <userId>     1件を、ID とパーティションキーで読む（ポイント読み取り）
   python chat.py create-container      SDK でコンテナーを作ってみる（失敗するのを確かめる）
 
@@ -47,6 +48,17 @@ def history(user_id: str) -> None:
     print(f"クエリ: {request_charge()} RU")
 
 
+def find(item_id: str, user_id: str) -> None:
+    rows = container.query_items(
+        query="SELECT c.id, c.role, c.text FROM c WHERE c.id = @id",
+        parameters=[{"name": "@id", "value": item_id}],
+        partition_key=user_id,
+    )
+    for r in rows:
+        print(f"{r['id']}  {r['role']}  {r['text']}")
+    print(f"クエリ: {request_charge()} RU")
+
+
 def get(item_id: str, user_id: str) -> None:
     item = container.read_item(item=item_id, partition_key=user_id)
     print(f"{item['id']}  {item['role']}  {item['text']}")
@@ -63,7 +75,7 @@ def create_container() -> None:
 
 if __name__ == "__main__":
     command, *args = sys.argv[1:] or ["help"]
-    commands = {"write": write, "history": history, "get": get, "create-container": create_container}
+    commands = {"write": write, "history": history, "find": find, "get": get, "create-container": create_container}
     if command not in commands:
         print(__doc__)
         sys.exit(1)
