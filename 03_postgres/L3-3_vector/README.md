@@ -47,7 +47,7 @@ az cognitiveservices account deployment create --name $AOAI --resource-group $RG
 
 - `--custom-domain` で、リソースの名前の接続先（`https://<名前>.openai.azure.com/`）を作ります。Entra ID で接続するときに使います
 - デプロイの名前は、モデルと同じ `text-embedding-3-small` にしました。コードの `model` に渡すのは、このデプロイの名前です
-- `--sku-capacity 10` は、1分あたりに使えるトークンの量の割り当てです（このハンズオンの18件には十分です）
+- `--sku-capacity 10` は、1分あたりに使えるトークンの量の割り当てです。単位は1,000トークンで、10 は1分あたり1万トークンです（このハンズオンの18件には十分です）
 
 ### 4. 自分に、埋め込みモデルを呼ぶロールを付ける
 
