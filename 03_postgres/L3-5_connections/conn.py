@@ -19,9 +19,9 @@ credential = DefaultAzureCredential()
 HOST = os.environ["PGHOST"]
 
 
-def connect(port=5432):
+def connect(port=5432, password=None):
     return EntraConnection.connect(
-        host=HOST, port=port, dbname="docsdb", user="ai200dev", sslmode="require",
+        host=HOST, port=port, dbname="docsdb", user="ai200dev", password=password, sslmode="require",
         credential=credential, connect_timeout=30,
     )
 
@@ -54,9 +54,13 @@ def pool(times):
 
 
 def many(count, port):
+    # 同時に何十本も開くので、トークンは先に1回だけ取り、どの接続にも同じものを入れる
+    # （接続ごとに取ると、Azure CLI が同時に何十回も動いて、トークンの取得が失敗する）
+    token = credential.get_token("https://ossrdbms-aad.database.windows.net/.default").token
+
     def open_one(_):
         try:
-            return connect(port), None
+            return connect(port, token), None
         except Exception as error:
             return None, str(error).split("FATAL:")[-1].strip()
 
