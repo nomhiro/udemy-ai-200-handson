@@ -6,3 +6,6 @@ __pycache__/
 
 # L2-6 の変更フィードのチェックポイント（受講者ごとの値）
 02_cosmos/L2-6_changefeed/checkpoint.txt
+
+# L4-2 のキャッシュの正本の写し（cache.py が作る）
+04_redis/L4-2_cache/faq-db.json

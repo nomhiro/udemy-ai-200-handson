@@ -1,0 +1,5 @@
+azure-identity==1.27.1
+redis==8.2.0
+redis-entraid==1.2.2
+openai==3.65.0
+numpy==2.5.5

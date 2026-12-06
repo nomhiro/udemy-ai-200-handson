@@ -70,12 +70,16 @@ udemy-ai-200-handson/
 │   ├── L2-3_indexing/    # インデックスポリシーを変えて、RU を測る
 │   ├── L2-5_vector/      # Cosmos DB でベクトル検索する
 │   └── L2-6_changefeed/  # 変更フィードで新しいメッセージを受け取る
-└── 03_postgres/
-    ├── data/             # 第3章の社内の文書の塊（chunks.json）
-    ├── L3-2_schema/      # SDK で PostgreSQL に接続し、表を作る
-    ├── L3-3_vector/      # pgvector でベクトル検索し、インデックスで速くする
-    ├── L3-4_rag/         # メタデータで絞り込む RAG の検索
-    └── L3-5_connections/ # 接続を最適化する
+├── 03_postgres/
+│   ├── data/             # 第3章の社内の文書の塊（chunks.json）
+│   ├── L3-2_schema/      # SDK で PostgreSQL に接続し、表を作る
+│   ├── L3-3_vector/      # pgvector でベクトル検索し、インデックスで速くする
+│   ├── L3-4_rag/         # メタデータで絞り込む RAG の検索
+│   └── L3-5_connections/ # 接続を最適化する
+└── 04_redis/
+    ├── data/             # 第4章の FAQ（faq.json）
+    ├── L4-2_cache/       # キャッシュ・有効期限・無効化を実装する
+    └── L4-3_vector/      # ベクトル インデックスで、意味の近い FAQ を探す
 ```
 
 レクチャーは講座の進みに合わせて足していきます。
