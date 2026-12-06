@@ -77,7 +77,7 @@ az functionapp config appsettings set --name $APP --resource-group $RG \
   - `@app.route(route="orders", methods=["POST"])`: HTTP トリガーです。URL は `/api/orders` になります
   - `@app.service_bus_queue_output(...)`: 出力バインドです。`msg.set(...)` で渡した文字列が、キュー `orders` にメッセージとして入ります。Service Bus のクライアントのコードは書きません
   - 金額が正の数でなければ 400、正しければ注文の ID を付けて 202 を返します
-- [host.json](host.json): 関数アプリ全体の設定です。`extensionBundle` で、Service Bus のバインドを含む拡張機能の束を使います
+- [host.json](host.json): 関数アプリ全体の設定です。`extensionBundle` で、Service Bus のバインドを含む拡張機能のバンドルを使います
 
 ### 6. デプロイする
 
@@ -85,7 +85,7 @@ az functionapp config appsettings set --name $APP --resource-group $RG \
 func azure functionapp publish $APP --python
 ```
 
-- コードをまとめて関数アプリに送ります。Python の場合は、Azure 側でパッケージを入れるビルド（リモート ビルド）が行われます。1〜2分かかります
+- コードをまとめて関数アプリに送ります。Python の場合は、requirements.txt に書いたライブラリを Azure 側で入れるビルド（リモート ビルド）が行われます。1〜2分かかります
 - `--python` は、このフォルダに `local.settings.json` が無いので、言語を指定するために付けます
 - 最後に `Invoke url: https://<関数アプリ名>.azurewebsites.net/api/orders` と出れば、デプロイできています
 
