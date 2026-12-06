@@ -132,7 +132,10 @@ az group exists --name $RG
 Application Insights のデータの置き場（Log Analytics ワークスペース）が、別のリソースグループにできていないかを確かめます。
 
 ```bash
-az monitor log-analytics workspace list --query "[?starts_with(name,'DefaultWorkspace')].{name:name, resourceGroup:resourceGroup}" -o table
+az monitor log-analytics workspace list --query "[?starts_with(name,'DefaultWorkspace')].{resourceGroup:resourceGroup, created:createdDate}" -o table
 ```
 
-`DefaultWorkspace-` で始まるワークスペースが出たら、作成日（Azure Portal の概要）を見ます。この講座で初めてできたもので、ほかで使っていなければ、そのリソースグループ（`DefaultResourceGroup-…`）ごと削除してかまいません。前からあったものは、ほかのリソースが使っていることがあるので残します。
+- 何も出なければ、確かめることはありません
+- 出たら、`created`（作成日時）を見ます。前からあったものは、ほかのリソースが使っていることがあるので残します
+- この講座の手順3でできたもので、ほかで使っていなければ、そのワークスペースだけを削除してかまいません（Azure Portal で `DefaultResourceGroup-…` のリソースグループを開き、`DefaultWorkspace-` で始まるワークスペースを選んで削除します）。リソースグループには、ほかのワークスペースが入っていることがあるので、リソースグループごとは消しません
+- ワークスペースの名前にはサブスクリプションの ID が入るので、上のコマンドでは名前を表示していません
