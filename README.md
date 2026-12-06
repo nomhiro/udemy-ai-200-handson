@@ -76,10 +76,14 @@ udemy-ai-200-handson/
 │   ├── L3-3_vector/      # pgvector でベクトル検索し、インデックスで速くする
 │   ├── L3-4_rag/         # メタデータで絞り込む RAG の検索
 │   └── L3-5_connections/ # 接続を最適化する
-└── 04_redis/
-    ├── data/             # 第4章の FAQ（faq.json）
-    ├── L4-2_cache/       # キャッシュ・有効期限・無効化を実装する
-    └── L4-3_vector/      # ベクトル インデックスで、意味の近い FAQ を探す
+├── 04_redis/
+│   ├── data/             # 第4章の FAQ（faq.json）
+│   ├── L4-2_cache/       # キャッシュ・有効期限・無効化を実装する
+│   └── L4-3_vector/      # ベクトル インデックスで、意味の近い FAQ を探す
+└── 05_connect/
+    ├── L5-2_servicebus/  # Service Bus で処理を受け渡す（キュー・配信不能キュー・トピック）
+    ├── L5-3_eventgrid/   # Event Grid でイベントを流す（フィルター・再試行）
+    └── L5-5_functions/   # Functions でサーバーレス API を作り、デプロイする
 ```
 
 レクチャーは講座の進みに合わせて足していきます。
