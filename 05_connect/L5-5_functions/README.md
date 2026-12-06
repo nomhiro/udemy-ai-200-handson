@@ -46,7 +46,7 @@ Core Tools は、関数をローカルで動かしたり、Azure にデプロイ
 az storage account create --name $ST --resource-group $RG --location $LOCATION \
   --sku Standard_LRS --allow-blob-public-access false -o none
 az functionapp create --name $APP --resource-group $RG --storage-account $ST \
-  --flexconsumption-location $LOCATION --runtime python --runtime-version 3.12 -o none
+  --flexconsumption-location $LOCATION --runtime python --runtime-version 3.12 --only-show-errors -o none
 az functionapp show --name $APP --resource-group $RG \
   --query "{state:properties.state, host:properties.defaultHostName}" -o yaml
 ```
@@ -54,6 +54,7 @@ az functionapp show --name $APP --resource-group $RG \
 - 関数アプリには、ストレージ アカウントが要ります。Flex Consumption でも同じです
 - `--flexconsumption-location` を付けると、Flex Consumption プランの関数アプリになります。サーバーレスで動かすときに勧められているプランです
 - 作成には1分ほどかかります。Application Insights も一緒にでき、関数アプリにつながります
+- `--only-show-errors` で、作成の途中の案内を表示しません。案内に出る Application Insights の URL には、サブスクリプションの ID が入るためです
 
 ### 4. マネージド ID・ロール・アプリ設定
 
