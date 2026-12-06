@@ -46,7 +46,7 @@ az redisenterprise create --cluster-name $REDIS --resource-group $RG --location 
   --public-network-access Enabled --query provisioningState -o tsv
 ```
 
-8分ほどで `Succeeded` と出ます。次の4つは、作るときにしか決められないので、L4-3 で使うものまでここで決めます。
+8分ほどで `Succeeded` と出ます。引数の意味は次のとおりです。モジュールとクラスタリング ポリシーは作るときにしか決められないので、L4-3 で使うものまでここで決めます。
 
 - `--sku Balanced_B0`: いちばん小さいサイズです。`--high-availability Disabled` で、レプリカを持たない構成にします。高可用性は、あとから有効にはできますが、無効には戻せません
 - `--modules name=RediSearch`: L4-3 のベクトル検索で使うモジュールです。モジュールは、作ったあとに足せません
