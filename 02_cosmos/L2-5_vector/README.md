@@ -46,7 +46,7 @@ az cognitiveservices account deployment create --name $AOAI --resource-group $RG
 
 - `--custom-domain` で、リソースの名前の接続先（`https://<名前>.openai.azure.com/`）を作ります。Entra ID で接続するときに使います
 - デプロイの名前は、モデルと同じ `text-embedding-3-small` にしました。コードの `model` に渡すのは、このデプロイの名前です
-- `--sku-capacity 10` は、1分あたりに使えるトークンの量の割り当てです（このハンズオンの8件には十分です）
+- `--sku-capacity 10` は、1分あたり1万トークン（1 が 1,000 トークン）の割り当てです（このハンズオンの8件には十分です）
 
 ### 4. 自分に、埋め込みモデルを呼ぶロールを付ける
 
@@ -91,7 +91,7 @@ python vector.py search "Pod がイメージを取得できず起動しません
 
 - `search` は、質問を同じデプロイで埋め込み、`VectorDistance` で近い順に並べて、上位3件を出します。左の数は cosine の値で、大きいほど近い会話です
 - クエリには `TOP 3` を付けています。付けないと、余計な結果まで返そうとして、RU と待ち時間が増えます
-- このハンズオンのベクトルは8件で、1,000件に届かないため、quantizedFlat のインデックスは使われず、全件を比べています
+- このハンズオンのベクトルは8件で、1,000件に届かないため、quantizedFlat のインデックスの代わりに、全件を読んでいます
 
 ### 8. 後片付け
 
