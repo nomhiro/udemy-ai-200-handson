@@ -5,7 +5,7 @@
 - 作るもの: Azure OpenAI のリソース 1つと、埋め込みモデル `text-embedding-3-small` のデプロイ 1つ、Cosmos DB のコンテナー 1つ（`messages-vec`。ベクトル ポリシー付き）
 - 使うもの: L2-2 の Cosmos DB のアカウントとデータベース `chatdb`。L2-2 のリソースグループを消した人は、L2-2 の手順1・3・4・5 をやり直してから始めます
 - 埋め込みモデルは、使ったトークンの量で料金がかかります。料金はリージョンとデプロイの種類で変わるので、料金のページで確かめてください
-- 待ち時間があります。Azure OpenAI のリソースとデプロイの作成に、それぞれ1分ほどかかります
+- 待ち時間があります。Azure OpenAI のリソースの作成に1分ほど、デプロイの作成に数十秒かかります
 - コードは [vector.py](vector.py)、ポリシーは [vector-policy.json](vector-policy.json) と [index-policy.json](index-policy.json) です
 
 ## 前提
