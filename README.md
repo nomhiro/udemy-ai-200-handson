@@ -80,10 +80,15 @@ udemy-ai-200-handson/
 │   ├── data/             # 第4章の FAQ（faq.json）
 │   ├── L4-2_cache/       # キャッシュ・有効期限・無効化を実装する
 │   └── L4-3_vector/      # ベクトル インデックスで、意味の近い FAQ を探す
-└── 05_connect/
-    ├── L5-2_servicebus/  # Service Bus で処理を受け渡す（キュー・配信不能キュー・トピック）
-    ├── L5-3_eventgrid/   # Event Grid でイベントを流す（フィルター・再試行）
-    └── L5-5_functions/   # Functions でサーバーレス API を作り、デプロイする
+├── 05_connect/
+│   ├── L5-2_servicebus/  # Service Bus で処理を受け渡す（キュー・配信不能キュー・トピック）
+│   ├── L5-3_eventgrid/   # Event Grid でイベントを流す（フィルター・再試行）
+│   └── L5-5_functions/   # Functions でサーバーレス API を作り、デプロイする
+└── 06_secure-monitor/
+    ├── L6-2_keyvault/    # Key Vault でシークレットを取得し、ローテーションする
+    ├── L6-3_appconfig/   # App Configuration で構成を取得する
+    ├── L6-5_opentelemetry/ # OpenTelemetry でトレースする
+    └── L6-6_kql/         # KQL でログとメトリックを分析する
 ```
 
 レクチャーは講座の進みに合わせて足していきます。
