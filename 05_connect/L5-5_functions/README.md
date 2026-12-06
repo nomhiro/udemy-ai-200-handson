@@ -3,6 +3,7 @@
 このレクチャーでは、注文を受け付ける API を Azure Functions で作り、Flex Consumption プランの関数アプリにデプロイします。API は HTTP トリガーで呼ばれ、出力バインドで、L5-2 の Service Bus のキュー `orders` に注文を入れます。最後に、L5-2 の受信側のプログラムで、その注文を処理します。
 
 - 作るもの: ストレージ アカウント 1つ、関数アプリ 1つ（Flex Consumption）。関数アプリと一緒に、Application Insights とプランもできます
+- Application Insights のデータの置き場（Log Analytics ワークスペース）は、`rg-ai200-connect` ではなく、`DefaultResourceGroup-<リージョンの略号>` という別のリソースグループにできることがあります。手順9で確かめます
 - L5-2 の名前空間（`rg-ai200-connect` の中）を使います。L5-2 を終えてから進んでください
 - 第5章の最後のハンズオンなので、手順9でリソースグループごと削除します
 - Flex Consumption は、実行した分に応じた料金です。料金はリージョンで変わるので、料金のページで確かめてください
@@ -127,3 +128,11 @@ az group exists --name $RG
 ```
 
 削除には数分かかります。しばらくしてから `az group exists` を実行し、`false` と出れば消えています。
+
+Application Insights のデータの置き場（Log Analytics ワークスペース）が、別のリソースグループにできていないかを確かめます。
+
+```bash
+az monitor log-analytics workspace list --query "[?starts_with(name,'DefaultWorkspace')].{name:name, resourceGroup:resourceGroup}" -o table
+```
+
+`DefaultWorkspace-` で始まるワークスペースが出たら、作成日（Azure Portal の概要）を見ます。この講座で初めてできたもので、ほかで使っていなければ、そのリソースグループ（`DefaultResourceGroup-…`）ごと削除してかまいません。前からあったものは、ほかのリソースが使っていることがあるので残します。
