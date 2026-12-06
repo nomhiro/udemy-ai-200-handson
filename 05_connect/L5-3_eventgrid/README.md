@@ -123,7 +123,7 @@ az monitor metrics list --resource $TOPIC_ID --metric DeliveryAttemptFailCount \
 az servicebus queue update --name doc-events --namespace-name $SB --resource-group $RG --status Active -o none
 ```
 
-再試行の間隔は、10秒、30秒、1分、5分、10分と延びていくので、発行してから10分ほど待ってから受け取ります。
+再試行の間隔は、10秒、30秒、1分、5分、10分と延びていきます。届くまでに10分を超えることもあるので、発行してから10分ほど待ってから受け取ります。届いていなければ、数分待ってからもう一度受け取ります。
 
 ```bash
 python events.py receive
