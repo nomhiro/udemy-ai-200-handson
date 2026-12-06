@@ -54,7 +54,7 @@ az eventgrid topic create --name $TOPIC --resource-group $RG --location $LOCATIO
 
 - `--input-schema cloudeventschemav1_0`: このトピックが受け付けるイベントの形を、CloudEvents 1.0 にします。トピックを作るときに決めます
 - `--identity systemassigned`: トピックに、システム割り当てのマネージド ID を付けます。L5-2 の名前空間は SAS での接続を止めているので、イベントは、このマネージド ID でキューに届けます
-- 引数 `--identity` は、今後の版で別の名前に変わる予告の WARNING が出ます。今の版では、この引数で ID が付きます
+- 引数 `--identity` には、今後の版で削除される予告と、プレビューであることの WARNING が2行出ます。今の版では、この引数で ID が付きます
 
 ### 5. トピックのマネージド ID に、キューへ送るロールを割り当てる
 
