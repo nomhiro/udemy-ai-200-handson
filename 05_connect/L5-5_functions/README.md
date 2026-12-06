@@ -40,7 +40,7 @@ sudo apt-get install -y -qq azure-functions-core-tools-4
 func --version
 ```
 
-Core Tools は、関数をローカルで動かしたり、Azure にデプロイしたりするコマンド（`func`）です。Linux では、Microsoft のパッケージのリポジトリを足してから、APT で入れます。最後に `4.` で始まる版が出れば入っています。
+Core Tools は、関数をローカルで動かしたり、Azure にデプロイしたりするコマンド（`func`）です。Ubuntu・Debian（Codespaces を含む）では、Microsoft のパッケージのリポジトリを足してから、APT で入れます。ほかの OS の入れ方は、Learn の「Develop Azure Functions locally by using Core Tools」を見てください。最後に `4.` で始まる版が出れば入っています。
 
 ### 3. ストレージ アカウントと関数アプリを作る
 
