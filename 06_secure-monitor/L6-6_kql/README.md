@@ -23,7 +23,7 @@ az extension add --name log-analytics --upgrade --only-show-errors
 WS=$(az monitor log-analytics workspace show --resource-group $RG --workspace-name $LAW --query customerId -o tsv)
 ```
 
-- L6-5 と同じターミナルで続けているなら、`SUFFIX=` の行は不要です
+- L6-5 と同じターミナルで続けているなら、`SUFFIX=` の行は不要です（変数が残っています）。`cd` の行は、リポジトリの直下から打つときの形です。L6-5 のフォルダから続けているときは、`cd ../L6-6_kql` で移ります
 - `az monitor log-analytics query` は、`log-analytics` の拡張機能に入っています
 - `az monitor log-analytics query` の `-w` に渡すのは、ワークスペースのリソース名ではなく、ワークスペースの ID（GUID）です。`customerId` で取り出して、画面には表示しません
 
@@ -39,6 +39,7 @@ AppRequests
 L6-5 で呼んだ5回が並びます。`AppRoleName` は `chat-api`、`ResultCode` は4つが `200`、1つが `500` で、その行だけ `Success` が `False` です。`DurationMs` が約200なのは、`search-history` の中で0.2秒待っているからです。
 
 - 表の名前は、ワークスペースから見た名前（`AppRequests`）、時刻の列は `TimeGenerated` です
+- `-o table` の表では、列が `project` に書いた順ではなく名前の順に並び替わり、`TableName`（`PrimaryResult`）の列が加わります。時刻は UTC です（末尾の `Z`。日本時間は9時間足します）
 - 何も出ないときは、L6-5 で送ってから数分たっているかを確かめて、待ってからやり直してください
 
 ### 3. 失敗した要求だけに絞る
@@ -60,7 +61,7 @@ AppRequests
 | summarize count() by ResultCode"
 ```
 
-`200` が4、`500` が1です。
+`200` が4、`500` が1です。`count()` の列は、`Count_` と表示されます。
 
 ### 5. 時間でまとめる
 
@@ -70,7 +71,7 @@ AppRequests
 | summarize count(), avg(DurationMs) by bin(TimeGenerated, 1m)"
 ```
 
-5回は十数秒の間に呼んだので、たいてい1行にまとまります（件数5、平均約200ミリ秒。分の境目をまたぐと2行に分かれます）。`bin` で時刻を1分の幅に切りそろえてからまとめています。ポータルで実行するときは、最後に `| render timechart` を足すと、折れ線のグラフになります。
+5回は十数秒の間に呼んだので、たいてい1行にまとまります（`Count_` が5、`Avg_DurationMs` が約200。分の境目をまたぐと2行に分かれます）。`bin` で時刻を1分の幅に切りそろえてからまとめています。ポータルで実行するときは、最後に `| render timechart` を足すと、折れ線のグラフになります。
 
 ### 6. 依存の呼び出しを数える
 
@@ -81,7 +82,7 @@ AppDependencies
 ```
 
 - `chat-client` の `ask`（手で作ったスパン）と `GET /answer`（`requests` の呼び出し）、`chat-api` の `search-history`（手で作ったスパン）が、5つずつ並びます。手で作ったスパンは、`AppDependencies` に入ります
-- `GET /AzMonSDKDynamicConfiguration` や `GET /metadata/instance/compute` は、Distro 自身が行った呼び出しです（L6-5 の手順8）
+- `GET /AzMonSDKDynamicConfiguration`・`GET /AzMonSDKDynamicConfigurationChanges`・`GET /metadata/instance/compute` は、Distro 自身が行った呼び出しです（L6-5 の手順8）。撮影のときは、`chat-api` から1つずつ出ました
 
 ### 7. 失敗した要求と、その中の呼び出しをつなぐ
 
@@ -99,7 +100,7 @@ AppRequests
 
 ### 8. メトリックで同じ数を取り出す
 
-メトリックは、ログとは別の格納先に入ります。Distro は、要求の数などのメトリック（標準メトリック）を、プロセスの中で集計してから、定期的に送ります。そのため、L6-5 のように呼んだ直後に API を止めると、メトリックは送られません。ここでは、API を2分ほど動かしたままにして、もう一度5回呼びます。
+メトリックは、ログとは別の格納先に入ります。Distro は、要求の数などのメトリック（標準メトリック）を、プロセスの中で集計してから、定期的に送ります。そのため、呼んだ直後に API を止めると、メトリックが送られないことがあります。ここでは、API を2分ほど動かしたままにして、もう一度5回呼びます。
 
 ```bash
 export APPLICATIONINSIGHTS_CONNECTION_STRING=$(az monitor app-insights component show --app $APPI --resource-group $RG --query connectionString -o tsv)
@@ -120,7 +121,8 @@ az monitor metrics list --resource $APPI_ID --metrics requests/failed --interval
   --query 'value[0].timeseries[0].data[?count > `0`].{time:timeStamp, count:count}' -o table
 ```
 
-- `requests/count` は、いま呼んだ時刻の1分の区間に `5.0`、`requests/failed` は `1.0` と出ます
+- `requests/count` は、いま呼んだ時刻（またはその次の分）の1分の区間に `5.0`、`requests/failed` は `1.0` と出ます。時刻は UTC です
+- L6-5 で API を止める前にメトリックが送られていて、それが直近1時間の中なら、L6-5 で呼んだ時刻の区間にも同じ値が出ます（表が2行になります）
 - `--interval PT1M` は1分ごと、`--offset 1h` は直近1時間、`--aggregation Count` は区間の中の件数です。`--query` で、件数が0より大きい区間だけを表示しています
 - 何も出ないときは、1分ほど待ってからやり直してください
 - `az monitor metrics list` は Azure CLI の本体のコマンドで、拡張機能は要りません。KQL でログと並べて調べたいときは、診断設定でメトリックをワークスペースに送ります（このハンズオンでは使いません）
