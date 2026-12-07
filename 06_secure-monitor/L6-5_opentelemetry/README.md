@@ -99,7 +99,7 @@ kill %1
 
 見つからないときは、数分待ってから画面を更新してください。
 
-- 一覧には、`GET /AzMonSDKDynamicConfiguration` や `GET /metadata/instance/compute` という呼び出しも出ます。どちらも Distro 自身が行う呼び出しで、自分のコードの呼び出しではありません。`metadata` は Azure の VM の上で動いているかを確かめる呼び出しで、VM の外では接続のエラーになり、例外として残ることがあります
+- 一覧には、`GET /AzMonSDKDynamicConfiguration` や `GET /metadata/instance/compute` という呼び出しも出ます。どちらも Distro 自身が行う呼び出しで、自分のコードの呼び出しではありません。`metadata` は Azure の VM の上で動いているかを確かめるためと見られる呼び出しで、VM の外では接続のエラーになり、例外として残ることがあります
 
 ### 9. 後片付け
 

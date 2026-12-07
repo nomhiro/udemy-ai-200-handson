@@ -97,7 +97,7 @@ python config_app.py show
 `maxTokens = 1000`・`model = gpt-4o`・`partnerKey = key-v2` と出ます。
 
 - `config_app.py` は、`selects` にラベル無し、`prod` の順で並べて読みます。同じキーは、後に並べた `prod` の値が勝ちます
-- `trim_prefixes` で、キーの頭の `chat:` を外しています
+- `trim_prefixes` で、キーの頭の `chat:` を外しています。そのため、コードでは `chat:model` を `config["model"]` で読みます
 - `partnerKey` は、Key Vault 参照を、プロバイダーが Key Vault から読んだ値です。読むのはこのアプリ（自分の資格情報）なので、L6-2 で付けた Key Vault のロールが使われます
 
 ### 7. 値を変えて、refresh で読み直す
