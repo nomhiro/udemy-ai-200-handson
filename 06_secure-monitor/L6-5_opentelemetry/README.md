@@ -64,7 +64,7 @@ Distro は、送り先の Application Insights を、この環境変数の接続
 OTEL_SERVICE_NAME=chat-api python api.py &
 ```
 
-`Running on http://127.0.0.1:5000` と出たら、Enter を押してプロンプトに戻ります。
+`* Serving Flask app 'api'` と `* Debug mode: off` の2行が出たら、Enter を押してプロンプトに戻ります（試走では、Flask のいつもの `Running on …` の行は出ませんでした）。
 
 - `api.py` は、Flask を import する前に、Distro の初期化（`use_microsoft_opentelemetry`）を1行で呼びます。これで、Flask が受けた要求が自動で集まります
 - `/answer` の中では、会話の履歴を探す処理に見立てて、`search-history` というスパンを手で作り、0.2秒待ちます。属性 `chat.question_length` も付けます
