@@ -39,7 +39,7 @@ AppRequests
 L6-5 で呼んだ5回が並びます。`AppRoleName` は `chat-api`、`ResultCode` は4つが `200`、1つが `500` で、その行だけ `Success` が `False` です。`DurationMs` が約200なのは、`search-history` の中で0.2秒待っているからです。
 
 - 表の名前は、ワークスペースから見た名前（`AppRequests`）、時刻の列は `TimeGenerated` です
-- `-o table` の表では、列が `project` に書いた順ではなく名前の順に並び替わり、`TableName`（`PrimaryResult`）の列が加わります。時刻は UTC です（末尾の `Z`。日本時間は9時間足します）
+- `-o table` の表では、列が `project` に書いた順のままとは限らず並び替わり（`summarize` で作った `Count_` などの列は右端に出ることがあります）、`TableName`（`PrimaryResult`）の列が加わります。時刻は UTC です（末尾の `Z`。日本時間は9時間足します）
 - 何も出ないときは、L6-5 で送ってから数分たっているかを確かめて、待ってからやり直してください
 
 ### 3. 失敗した要求だけに絞る
@@ -82,7 +82,7 @@ AppDependencies
 ```
 
 - `chat-client` の `ask`（手で作ったスパン）と `GET /answer`（`requests` の呼び出し）、`chat-api` の `search-history`（手で作ったスパン）が、5つずつ並びます。手で作ったスパンは、`AppDependencies` に入ります
-- `GET /AzMonSDKDynamicConfiguration`・`GET /AzMonSDKDynamicConfigurationChanges`・`GET /metadata/instance/compute` は、Distro 自身が行った呼び出しです（L6-5 の手順8）。撮影のときは、`chat-api` から1つずつ出ました
+- `GET /AzMonSDKDynamicConfiguration`・`GET /AzMonSDKDynamicConfigurationChanges`・`GET /metadata/instance/compute` は、Distro 自身が行った呼び出しです（L6-5 の手順8）。試したときは、`chat-api` から1つずつ出ました
 
 ### 7. 失敗した要求と、その中の呼び出しをつなぐ
 
