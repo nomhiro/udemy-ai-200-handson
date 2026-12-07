@@ -84,7 +84,7 @@ AppDependencies
 - `chat-client` の `ask`（手で作ったスパン）と `GET /answer`（`requests` の呼び出し）、`chat-api` の `search-history`（手で作ったスパン）が、5つずつ並びます。手で作ったスパンは、`AppDependencies` に入ります
 - `GET /AzMonSDKDynamicConfiguration`・`GET /AzMonSDKDynamicConfigurationChanges`・`GET /metadata/instance/compute` は、Distro 自身が行った呼び出しです（L6-5 の手順8）。試したときは、`chat-api` から1つずつ出ました
 
-### 7. 失敗した要求と、その中の呼び出しをつなぐ
+### 7. 失敗した要求と、同じ操作の呼び出しをつなぐ
 
 ```bash
 az monitor log-analytics query -w $WS -o table --analytics-query "
@@ -94,7 +94,7 @@ AppRequests
 | project OperationId, Name1, AppRoleName1, DurationMs1"
 ```
 
-失敗した1回のトレースの中の3つの呼び出し（`ask`・`GET /answer`・`search-history`）が並びます。`OperationId` でつなぐと、1つの要求の中で、どこで時間がかかったかが分かります。左の表と同じ名前の列は、右の表のほうに、名前の後ろに `1` が付きます。
+失敗した1回のトレースの中の3つの呼び出し（`ask`・`GET /answer`・`search-history`）が並びます。`OperationId` でつなぐと、失敗した1回の操作の中で、どこで時間がかかったかが分かります。左の表と同じ名前の列は、右の表のほうに、名前の後ろに `1` が付きます。
 
 - `kind=inner` を書かないと、既定の `innerunique` になり、左の表で同じ `OperationId` の行が重なっていると、先に1行に減らしてからつなぎます。左の重なった行も残してつなぎたいときは、`kind=inner` を書きます。どちらも、右の表に一致しない行は残りません
 
