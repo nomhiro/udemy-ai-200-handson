@@ -93,13 +93,15 @@ kill %1
 送ってから届くまで、数分かかります（試走では約5分）。5分ほど待ってから、ポータルで見ます。
 
 1. ポータルの上の検索欄に `appi-ai200` と入れ、作った Application Insights を開きます
-2. 左のメニューの［調査］から検索の画面（［検索］または［トランザクションの検索］）を開き、結果に出た `GET /answer` のうち、応答コードが 500 の行を選びます
-3. エンドツーエンドのトランザクションの詳細が開きます。1つのトレースの中に、`chat-client` の `ask` → `GET /answer`（呼び出し）→ `chat-api` の `GET /answer`（要求）→ `search-history` が、時間の帯で並びます。例外の `ValueError` も、同じトレースに出ます
-4. `search-history` を選ぶと、右に、付けた属性 `chat.question_length` が出ます
+2. 左のメニューの［調査］から［検索］を開き、［過去 24 時間のすべてのデータを表示する］を押します。トレースが1本ずつ並びます。行の名前は、いちばん外側のスパンの `ask` です。`2 failed` と出た行（`error` を送った呼び出し）を選びます
+3. エンドツーエンドのトランザクションの詳細が開きます。1つのトレースの中に、`ask` → `GET /answer`（依存関係）→ `GET /answer`（要求）→ `search-history` が、時間の帯で並びます。2つの `GET /answer` の行の頭には、どちらも `localhost:5000` と出ます。上の行（斜線の帯）が `chat-client` からの呼び出し、下の行が `chat-api` が受けた要求です。例外の `ValueError` も、同じトレースに出ます
+4. `search-history` を選び、右の欄を下へスクロールすると、Custom Properties に、付けた属性 `chat.question_length` が出ます（質問が `error` なので `5`）
 
 見つからないときは、数分待ってから画面を更新してください。
 
-- 一覧には、`GET /AzMonSDKDynamicConfiguration` や `GET /metadata/instance/compute` という呼び出しも出ます。どちらも Distro 自身が行う呼び出しで、自分のコードの呼び出しではありません。`metadata` は Azure の VM の上で動いているかを確かめるためと見られる呼び出しで、VM の外では接続のエラーになり、例外として残ることがあります
+- ［検索］の画面は、上に［Leave Preview］が出る新しい表示で確かめました。従来の表示では、画面の名前や並びが違うことがあります
+- 一覧には、`ask` のほかに、`GET /AzMonSDKDynamicConfiguration`・`GET /AzMonSDKDynamicConfigurationChanges`・`GET /metadata/instance/compute` のトレースも並びます。どれも Distro 自身が行う呼び出しで、自分のコードの呼び出しではありません。`metadata` は、Azure の VM の上で動いているかを確かめるためと見られる呼び出しです。Codespaces で試したときは、応答コード 200 で返りました。手元の PC など VM の外では接続のエラーになり、例外として残ることがあります
+- トレース ID が `0` だけの `ModuleNotFoundError` の行も出ます。中の例外の文は `Exception occurred when instrumenting: openai.` です。`openai` のライブラリを入れていないので、Distro がその計装に失敗した記録です。このハンズオンの動きには関係しません
 
 ### 9. 後片付け
 
