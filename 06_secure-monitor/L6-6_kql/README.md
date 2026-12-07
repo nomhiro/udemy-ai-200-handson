@@ -4,7 +4,7 @@
 
 - L6-5 で作ったリソースグループ `rg-ai200-monitor` のワークスペースと Application Insights を使います。L6-5 を終えてから進んでください
 - このレクチャーの最後に、リソースグループを削除します
-- クエリはすべて `az monitor log-analytics query` で送ります。ポータルの［ログ］の画面に同じクエリを貼っても動きます
+- クエリはすべて `az monitor log-analytics query` で送ります。ポータルでワークスペースを開き、その［ログ］の画面に同じクエリを貼っても動きます（Application Insights の［ログ］では表と列の名前が違います）
 
 ## 前提
 
@@ -19,10 +19,12 @@ RG=rg-ai200-monitor
 SUFFIX=<L6-5 の手順1で表示された数字>
 LAW=log-ai200-$SUFFIX
 APPI=appi-ai200-$SUFFIX
+az extension add --name log-analytics --upgrade --only-show-errors
 WS=$(az monitor log-analytics workspace show --resource-group $RG --workspace-name $LAW --query customerId -o tsv)
 ```
 
 - L6-5 と同じターミナルで続けているなら、`SUFFIX=` の行は不要です
+- `az monitor log-analytics query` は、`log-analytics` の拡張機能に入っています
 - `az monitor log-analytics query` の `-w` に渡すのは、ワークスペースのリソース名ではなく、ワークスペースの ID（GUID）です。`customerId` で取り出して、画面には表示しません
 
 ### 2. 要求を並べる
@@ -68,7 +70,7 @@ AppRequests
 | summarize count(), avg(DurationMs) by bin(TimeGenerated, 1m)"
 ```
 
-5回は1分の中で呼んだので、1行にまとまります（件数5、平均約200ミリ秒）。`bin` で時刻を1分の幅に切りそろえてからまとめています。ポータルで実行するときは、最後に `| render timechart` を足すと、折れ線のグラフになります。
+5回は数秒の間に呼んだので、たいてい1行にまとまります（件数5、平均約200ミリ秒。分の境目をまたぐと2行に分かれます）。`bin` で時刻を1分の幅に切りそろえてからまとめています。ポータルで実行するときは、最後に `| render timechart` を足すと、折れ線のグラフになります。
 
 ### 6. 依存の呼び出しを数える
 
@@ -91,9 +93,9 @@ AppRequests
 | project OperationId, Name1, AppRoleName1, DurationMs1"
 ```
 
-失敗した1回のトレースの中の3つの呼び出し（`ask`・`GET /answer`・`search-history`）が並びます。`OperationId` でつなぐと、1つの要求の中で、どこで時間がかかったかが分かります。右の表の列は、名前の後ろに `1` が付きます。
+失敗した1回のトレースの中の3つの呼び出し（`ask`・`GET /answer`・`search-history`）が並びます。`OperationId` でつなぐと、1つの要求の中で、どこで時間がかかったかが分かります。左の表と同じ名前の列は、右の表のほうに、名前の後ろに `1` が付きます。
 
-- `kind=inner` を書かないと、既定の `innerunique` になり、左の表の重複を取り除いてからつなぎます。左の表の行を全部残したいときは、種類を書きます
+- `kind=inner` を書かないと、既定の `innerunique` になり、左の表で同じ `OperationId` の行が重なっていると、先に1行に減らしてからつなぎます。左の重なった行も残してつなぎたいときは、`kind=inner` を書きます。どちらも、右の表に一致しない行は残りません
 
 ### 8. メトリックで同じ数を取り出す
 
@@ -112,16 +114,16 @@ kill %1
 
 ```bash
 APPI_ID=$(az monitor app-insights component show --app $APPI --resource-group $RG --query id -o tsv)
-az monitor metrics list --resource $APPI_ID --metrics requests/count --interval PT1M --offset 30m --aggregation Count \
+az monitor metrics list --resource $APPI_ID --metrics requests/count --interval PT1M --offset 1h --aggregation Count \
   --query 'value[0].timeseries[0].data[?count > `0`].{time:timeStamp, count:count}' -o table
-az monitor metrics list --resource $APPI_ID --metrics requests/failed --interval PT1M --offset 30m --aggregation Count \
+az monitor metrics list --resource $APPI_ID --metrics requests/failed --interval PT1M --offset 1h --aggregation Count \
   --query 'value[0].timeseries[0].data[?count > `0`].{time:timeStamp, count:count}' -o table
 ```
 
 - `requests/count` は、いま呼んだ時刻の1分の区間に `5.0`、`requests/failed` は `1.0` と出ます
-- `--interval PT1M` は1分ごと、`--offset 30m` は直近30分、`--aggregation Count` は区間の中の件数です。`--query` で、件数が0より大きい区間だけを表示しています
+- `--interval PT1M` は1分ごと、`--offset 1h` は直近1時間、`--aggregation Count` は区間の中の件数です。`--query` で、件数が0より大きい区間だけを表示しています
 - 何も出ないときは、1分ほど待ってからやり直してください
-- メトリックの取得は Azure CLI の本体のコマンドで、拡張機能は要りません。KQL でログと並べて調べたいときは、診断設定でメトリックをワークスペースに送ります（このハンズオンでは使いません）
+- `az monitor metrics list` は Azure CLI の本体のコマンドで、拡張機能は要りません。KQL でログと並べて調べたいときは、診断設定でメトリックをワークスペースに送ります（このハンズオンでは使いません）
 
 ### 9. 後片付け
 

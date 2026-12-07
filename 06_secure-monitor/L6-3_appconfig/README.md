@@ -34,7 +34,7 @@ az provider show --namespace Microsoft.AppConfiguration --query registrationStat
 ```
 
 - パッケージは2つです。`azure-appconfiguration-provider` が App Configuration から設定を読むプロバイダー、`azure-identity` がサインインした資格情報を使うためのライブラリです
-- サブスクリプションで初めて App Configuration を使うときは、リソース プロバイダーの登録が要ります。`Registered` と出れば、そのまま進みます。`NotRegistered` と出たら、`az provider register --namespace Microsoft.AppConfiguration --wait` を実行します（1〜2分かかります）
+- サブスクリプションで初めて App Configuration を使うときは、リソース プロバイダーの登録が要ります。`Registered` と出れば、そのまま進みます。`NotRegistered` と出たら、`az provider register --namespace Microsoft.AppConfiguration --wait` を実行します（数分かかることがあります）
 
 ### 3. 自分に App Configuration Data Owner を割り当てる（ストアを作る前に）
 
@@ -46,7 +46,7 @@ az role assignment create --assignee-object-id $MY_ID --assignee-principal-type 
 ```
 
 - 設定を読み書きするデータのロールを、リソースグループの範囲で割り当てます
-- ストアを範囲にして、ストアを作ったあとで割り当てると、効くまでに最大15分かかり、その間は権限のエラーが混ざることがあります。このハンズオン用のリソースグループの範囲で先に割り当てておくと、作ったストアをすぐに使えます
+- ストアを範囲にして、ストアを作ったあとで割り当てると、効くまでに時間がかかります（Learn の目安は最大15分。試走では通り始めるまで約15分かかり、そのあとも約20分のあいだ権限のエラーが混ざりました）。このハンズオン用のリソースグループの範囲で先に割り当てておくと、作ったストアをすぐに使えます
 
 ### 4. ストアを作る
 

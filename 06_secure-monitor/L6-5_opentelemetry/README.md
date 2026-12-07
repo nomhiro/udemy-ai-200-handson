@@ -80,7 +80,7 @@ OTEL_SERVICE_NAME=chat-client python client.py
 5行が出ます。`error` の行だけ `500` で、ほかは `200` です。行の最後の `trace_id` は、その呼び出しのトレースの ID です。
 
 - `client.py` は、1回の呼び出しを `ask` というスパンで囲み、その中で `requests` で API を呼びます。`requests` の呼び出しは、Distro が自動で集め、ヘッダー `traceparent` でトレースの ID を API に渡します
-- Distro は、既定で1秒あたり5トレースまでに絞って送るので、1秒ずつ空けて呼んでいます
+- Distro は、既定で1秒あたり5トレースを超えた分をサンプリングで捨てるので、1秒ずつ空けて呼んでいます
 
 ### 7. API を止める
 
@@ -93,13 +93,13 @@ kill %1
 送ってから届くまで、数分かかります（試走では約5分）。5分ほど待ってから、ポータルで見ます。
 
 1. ポータルの上の検索欄に `appi-ai200` と入れ、作った Application Insights を開きます
-2. 左のメニューの［調査］から［トランザクションの検索］を開き、結果に出た `GET /answer` のうち、応答コードが 500 の行を選びます
+2. 左のメニューの［調査］から検索の画面（［検索］または［トランザクションの検索］）を開き、結果に出た `GET /answer` のうち、応答コードが 500 の行を選びます
 3. エンドツーエンドのトランザクションの詳細が開きます。1つのトレースの中に、`chat-client` の `ask` → `GET /answer`（呼び出し）→ `chat-api` の `GET /answer`（要求）→ `search-history` が、時間の帯で並びます。例外の `ValueError` も、同じトレースに出ます
 4. `search-history` を選ぶと、右に、付けた属性 `chat.question_length` が出ます
 
-見つからないときは、数分待ってから［最新の情報に更新］を押してください。
+見つからないときは、数分待ってから画面を更新してください。
 
-- 一覧には、`GET /AzMonSDKDynamicConfiguration` や `GET /metadata/instance/compute` という呼び出しも出ます。Distro 自身が、設定の取得や、Azure の VM の上で動いているかの確認のために行う呼び出しです。Codespaces は Azure の VM の上ではないので、metadata への呼び出しは接続のエラーになります
+- 一覧には、`GET /AzMonSDKDynamicConfiguration` や `GET /metadata/instance/compute` という呼び出しも出ます。どちらも Distro 自身が行う呼び出しで、自分のコードの呼び出しではありません。`metadata` は Azure の VM の上で動いているかを確かめる呼び出しで、VM の外では接続のエラーになり、例外として残ることがあります
 
 ### 9. 後片付け
 
