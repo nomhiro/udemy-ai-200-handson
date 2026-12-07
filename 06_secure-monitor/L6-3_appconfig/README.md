@@ -111,7 +111,7 @@ az appconfig kv set --endpoint $ENDPOINT --auth-mode login --key sentinel --valu
 wait
 ```
 
-- `watch` は、10秒ごとに `refresh()` を呼んで、`model` を表示します（60秒ほどで終わります）
+- `watch` は、10秒ごとに `refresh()` を呼んで、`model` を表示します（70秒ほどで終わります）
 - `chat:model` の値を変えただけでは、表示は `gpt-4o` のままです。アプリが監視しているのは `sentinel` だからです
 - `sentinel` を変えると、次の `refresh()` で、すべての設定を読み直し、`gpt-4.1-mini` に変わります
 
